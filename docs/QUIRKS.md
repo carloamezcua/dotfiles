@@ -48,7 +48,7 @@ systemctl --user restart wireplumber
 - **Cause:** NVIDIA's 620.x driver series drops support for Pascal-generation GPUs.
 
 ### Guidance
-- **Do not install `akmod-nvidia`** on this machine; remain on the in-kernel **`nouveau`** + Mesa stack (works out of the box with Wayland/GNOME and Hyprland).
+- **Do not install `akmod-nvidia`** on this machine; remain on the in-kernel **`nouveau`** + Mesa stack (works out of the box with Wayland/GNOME).
 
 ### Verify
 ```bash

@@ -187,41 +187,6 @@ No extra packages are required — this block uses `chezmoi`, Bash, `fzf`, Kitty
 
 ---
 
-## Step 7 — Hyprland Core (Dual Session alongside GNOME) *(Block 6)*
-
-GNOME remains untouched as a permanent fallback session in GDM.
-
-1. Enable the curated Fedora 45 Hyprland COPR and install core Hyprland + portals + polkit agent:
-   ```bash
-   sudo dnf copr enable -y lionheartp/Hyprland
-   sudo dnf install -y hyprland xdg-desktop-portal-hyprland hyprpolkitagent xdg-desktop-portal-gtk
-   ```
-2. Apply the native Lua Hyprland config and theme palettes (`~/.config/hypr/hyprland.lua` + `themes/*/hyprland.lua`):
-   ```bash
-   chezmoi diff
-   chezmoi apply --verbose
-   ```
-3. **Verify (offline before logging out of GNOME):**
-   ```bash
-   hyprland --version | head -n 1
-   ls /usr/share/wayland-sessions/
-   Hyprland --verify-config -c ~/.config/hypr/hyprland.lua
-   chezmoi diff
-   ```
-   Expected: `Hyprland 0.57.x`, both `gnome.desktop` and `hyprland.desktop` present, `config ok`, and empty `chezmoi diff`.
-4. **Live Dual-Session Test:**
-   Log out of GNOME → click your user → select **Hyprland** from the bottom-right gear icon → log in:
-   - Press `Super + Enter` → **Kitty** opens with active theme colors.
-   - Open a second Kitty (`Super + Enter`) → move focus with `Super + Arrows`, move window with `Super + Shift + Arrows`, toggle fullscreen with `Super + F`, toggle float with `Super + V`.
-   - Press `Super + T` → confirm window borders, Kitty, and prompt toggle live between `tokyo-night` and `eva-01`.
-   - Close windows with `Super + Q`, and exit back to GDM cleanly with `Super + Shift + E`.
-
----
-
-*(Steps for Blocks 7–8 — Waybar/Fuzzel/Mako and Wayland Session Essentials — will be appended here in exact order as each block is verified.)*
-
----
-
 ## Expected Behavior & Troubleshooting Notes
 
 - **`Warning: Pending offline transaction has been invalidated` during `dnf install`:** Normal and harmless on Fedora Workstation. It simply means GNOME Software had staged an offline update in the background, and `dnf5` invalidated it to avoid conflicting with your CLI transaction.

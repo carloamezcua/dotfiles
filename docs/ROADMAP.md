@@ -23,15 +23,15 @@ These two real machines define the initial `desktop` and `laptop` profiles in `h
 | Profile | Hardware | CPU / GPU | Display & Input | Key Constraints |
 | :--- | :--- | :--- | :--- | :--- |
 | **`desktop`** *(build host)* | Custom Desktop (`chassis_type: 3`) | Intel Core i5-9400 / **NVIDIA GTX 1050 Ti (Pascal)** | Fixed desktop display, no battery, `es` keyboard | Stay on **`nouveau`** — RPM Fusion `akmod-nvidia` 620.x drops Pascal GPUs |
-| **`laptop`** *(secondary target)* | HUAWEI `MCLG-XX` (`chassis_type: 10`) | Intel Core i5-13420H / **Intel UHD Graphics** | `eDP-1` 1920×1200 @ `1.25×` + `HDMI-A-1` 1920×1080 @ `1.25×`, I2C touchpad, `BAT0` | Battery indicator in Waybar, touchpad `tap-to-click`, fractional scale `1.25`, Mesa Intel driver |
+| **`laptop`** *(secondary target)* | HUAWEI `MCLG-XX` (`chassis_type: 10`) | Intel Core i5-13420H / **Intel UHD Graphics** | `eDP-1` 1920×1200 @ `1.25×` + `HDMI-A-1` 1920×1080 @ `1.25×`, I2C touchpad, `BAT0` | Fractional scale `1.25`, Mesa Intel driver |
 
 ---
 
 ## 3. Architectural Commitments Made on Day 0
 
 - **Dotfiles Manager:** `chezmoi` with `.chezmoiroot` set to `home/` so docs, manifests, and scripts stay cleanly separated from `$HOME`.
-- **Portability:** First-class Fedora 45 support with clean extension points for **multi-distro** (`packages/arch/` contract) and **multi-DE/WM** (`modules.hyprland` + `modules.gnome` flags).
-- **Build Order (GNOME-first → Hyprland):** Build and verify the terminal, shell, editor, and core utilities while safely inside GNOME before enabling Hyprland in dual-session mode (leaving GNOME untouched as a permanent fallback).
+- **Portability:** First-class Fedora 45 support with clean extension points for **multi-distro** (`packages/arch/` contract) and modular desktop layers.
+- **Desktop Philosophy (Stay on GNOME Workstation):** Keep GNOME as the out-of-the-box desktop environment instead of maintaining a separate tiling WM stack, focusing dotfiles complexity strictly on the terminal, shell, editor, core developer apps, and live themes.
 - **Cohesive Multi-Theme Identity:** Curated **Tokyo Night** (default) + soft-dark **EVA-01** palettes with instant live switching (`theme-switch`), paired with **JetBrainsMono Nerd Font** across every layer.
 - **Public-Safe Policy:** Personal Git identity, machine profile, and module toggles live strictly in local `~/.config/chezmoi/chezmoi.toml` (outside Git).
 - **Documentation Language & Layers:** English throughout the repository, organized in 3 layers:
@@ -70,9 +70,5 @@ Every block follows the exact same 4-step gate:
 - [x] **Block 5 — Live Multi-Theme Engine (`Tokyo Night` ↔ `EVA-01`)** *(completed 2026-12-22)*
   - Packages: *(none — zero external dependencies)*
   - Deliverables: Theme catalog (`home/dot_config/themes/{tokyo-night,eva-01}/`), `~/.local/bin/theme-switch` (`theme` alias) with zero `chezmoi` drift via `~/.local/state/theme/`, live hot-reload for Kitty, Starship, Zsh (`fzf`), and Neovim (`SIGUSR1` + `:ThemeReload`), `ADR-0006`.
-- [x] **Block 6 — Hyprland Core (Dual Session alongside GNOME)** *(completed 2026-12-22)*
-  - Deliverables: Curated Hyprland COPR (`lionheartp/Hyprland`, Hyprland `0.57.2`), native Lua `hyprland.lua.tmpl` (`Super + arrows`, `Super + Enter` → Kitty, `Super + Q`, `Super + T` live theme toggle, `es` layout, theme-aware `hyprland.lua` palettes, `desktop`/`laptop` overrides), `ADR-0007` (covering GTX 1050 Ti / `nouveau`).
-- [ ] **Block 7 — Minimalist Hyprland UI (`Waybar` + `Fuzzel` + `Mako`)**
-  - Deliverables: Discreet Waybar (battery shown only on `laptop` profile), Fuzzel launcher (+ `Super + T` live theme picker), Mako notifications — all connected to `theme-switch`, `ADR-0008`.
-- [ ] **Block 8 — Wayland Session Essentials & Final Polish**
-  - Deliverables: `hyprpaper` (theme-aware wallpapers), `hyprlock`, `hypridle`, `grim`, `slurp`, `wl-clipboard`, `cliphist`, complete `CHEATSHEET.md`, `ADR-0009`.
+
+> **Scope Note (2026-12-22):** A standalone Hyprland/Wayland WM stack was evaluated and intentionally removed to avoid unnecessary maintenance overhead; this repository intentionally stays focused on **Fedora Workstation (GNOME)** + the terminal/editor/theme stack above.

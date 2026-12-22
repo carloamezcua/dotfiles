@@ -11,9 +11,9 @@ Every configuration file, package choice, and system tweak in this repository ex
 3. **Portable by Design:**
    - **Multi-machine:** Single source of truth adapting automatically between `desktop` and `laptop` profiles via `chezmoi` templates.
    - **Multi-distro ready:** Declarative package manifests under `packages/<distro>/` (implemented for **Fedora**, structured for future **Arch Linux** support).
-   - **Multi-DE/WM:** Modular desktop layers (`hyprland` + `gnome` dual session) controlled by local feature flags.
+   - **Multi-DE ready:** Built around Fedora Workstation (**GNOME**), with modular toggle points controlled by local feature flags.
 4. **Public-Safe Security:** No secrets, SSH keys, tokens, or personal Git identity are ever committed. Machine-local data lives exclusively in `~/.config/chezmoi/chezmoi.toml`.
-5. **Visual Cohesion:** Cohesive multi-theme system (**Tokyo Night** default + soft-dark **EVA-01** with live switching via `theme-switch`) paired with **JetBrainsMono Nerd Font** across terminal, prompt, editor, and window manager.
+5. **Visual Cohesion:** Cohesive multi-theme system (**Tokyo Night** default + soft-dark **EVA-01** with live switching via `theme-switch`) paired with **JetBrainsMono Nerd Font** across terminal, prompt, shell, and editor.
 
 ## Repository Layout
 
@@ -61,5 +61,5 @@ dotfiles/
 - **[Genesis Plan & Build Roadmap](docs/ROADMAP.md)** — How this repository was started, target machine baselines, and block-by-block progress.
 - **[Architecture Decision Records](docs/decisions/)** — Detailed rationale behind every tool and trade-off.
 - **[System Quirks & Optional Workarounds](docs/QUIRKS.md)** — Conditional hardware/OS fixes (Bluetooth volume, GPU drivers) kept separate from core configs.
-- **[Cheatsheet](CHEATSHEET.md)** — Daily `chezmoi`, Git, shell, and Hyprland shortcuts.
+- **[Cheatsheet](CHEATSHEET.md)** — Daily `chezmoi`, Git, shell, Neovim, and theme-switcher shortcuts.
 - **[Package Manifests](packages/README.md)** — Declarative software lists by distribution.
