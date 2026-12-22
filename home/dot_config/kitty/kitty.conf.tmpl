@@ -1,0 +1,78 @@
+# ==============================================================================
+# Kitty Terminal Configuration (managed by chezmoi)
+# ==============================================================================
+# Minimalist, GPU-accelerated terminal setup unified with Tokyo Night and
+# JetBrainsMono Nerd Font. Adapts font size automatically per machine profile.
+# See: docs/decisions/0002-terminal-kitty-and-tokyo-night.md
+
+# --- Typography ---------------------------------------------------------------
+font_family      JetBrainsMono Nerd Font
+bold_font        auto
+italic_font      auto
+bold_italic_font auto
+{{- if eq .profile "laptop" }}
+font_size        11.5
+{{- else }}
+font_size        11.0
+{{- end }}
+
+# --- Window & Appearance ------------------------------------------------------
+window_padding_width       8
+background_opacity         0.96
+dynamic_background_opacity yes
+confirm_os_window_close    0
+
+# Enable native split panes and a stack (maximize current pane) layout.
+enabled_layouts            splits,stack
+
+# --- Cursor -------------------------------------------------------------------
+cursor_shape               beam
+cursor_trail               3
+
+# --- Tab Bar (Minimal Powerline at Top) ---------------------------------------
+tab_bar_edge               top
+tab_bar_style              powerline
+tab_powerline_style        slanted
+tab_title_template         "{index}: {title}"
+
+# --- Ergonomics, Clipboard & Shell Integration --------------------------------
+scrollback_lines           10000
+enable_audio_bell          no
+copy_on_select             clipboard
+shell_integration          enabled
+
+# Right-click pastes directly from the system clipboard.
+mouse_map right press ungrabbed paste_from_clipboard
+
+# --- Keybindings (All new windows/tabs/splits inherit current directory) ------
+map ctrl+shift+t     new_tab_with_cwd
+map ctrl+shift+enter new_os_window_with_cwd
+
+# Split panes horizontally (top/bottom) or vertically (left/right).
+map ctrl+shift+d     launch --location=hsplit --cwd=current
+map ctrl+shift+s     launch --location=vsplit --cwd=current
+
+# Toggle maximize/restore for the active pane.
+map ctrl+shift+m     toggle_layout stack
+
+# Move focus across split panes without conflicting with GNOME or Hyprland.
+map alt+shift+left   neighboring_window left
+map alt+shift+right  neighboring_window right
+map alt+shift+up     neighboring_window up
+map alt+shift+down   neighboring_window down
+
+# Quick jump to tabs 1-5.
+map alt+1 goto_tab 1
+map alt+2 goto_tab 2
+map alt+3 goto_tab 3
+map alt+4 goto_tab 4
+map alt+5 goto_tab 5
+
+# Live background opacity controls (more, less, opaque, reset to default).
+map ctrl+shift+a>m   set_background_opacity +0.1
+map ctrl+shift+a>l   set_background_opacity -0.1
+map ctrl+shift+a>1   set_background_opacity 1
+map ctrl+shift+a>d   set_background_opacity default
+
+# --- Color Theme --------------------------------------------------------------
+include current-theme.conf
