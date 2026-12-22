@@ -1,26 +1,13 @@
 -- =============================================================================
--- Colorscheme: Tokyo Night (Night variant)
+-- Colorscheme: Tokyo Night + Live Theme Controller (`tokyo-night` / `eva-01`)
 -- =============================================================================
--- Matches Kitty (#1a1b26) and Starship; transparent background inherits
--- Kitty's live opacity controls seamlessly.
+-- Delegates theme selection and live SIGUSR1 reload to `lua/config/theme.lua`.
 
 return {
   "folke/tokyonight.nvim",
   lazy = false,
   priority = 1000,
-  opts = {
-    style = "night",
-    transparent = true,
-    terminal_colors = true,
-    styles = {
-      comments = { italic = true },
-      keywords = { italic = true },
-      sidebars = "transparent",
-      floats = "dark",
-    },
-  },
-  config = function(_, opts)
-    require("tokyonight").setup(opts)
-    vim.cmd.colorscheme("tokyonight-night")
+  config = function()
+    require("config.theme").setup()
   end,
 }
