@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Initialize / Sync Active Theme State when theme engine or starship changes
+# ==============================================================================
+# Preserves whichever theme the user selected live, or initializes to the
+# machine default (`{{ .theme }}`) on a fresh installation.
+#
+# Re-run triggers (chezmoi `run_onchange_`):
+# starship hash: {{ include "dot_config/starship.toml" | sha256sum }}
+# switcher hash: {{ include "dot_local/bin/executable_theme-switch" | sha256sum }}
+
+set -euo pipefail
+
+STATE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/theme/current"
+SWITCHER="$HOME/.local/bin/theme-switch"
+
+if [[ -x "$SWITCHER" ]]; then
+  if [[ -f "$STATE_FILE" ]]; then
+    ACTIVE_THEME="$(cat "$STATE_FILE")"
+  else
+    ACTIVE_THEME="{{ .theme }}"
+  fi
+  "$SWITCHER" "$ACTIVE_THEME" >/dev/null
+fi

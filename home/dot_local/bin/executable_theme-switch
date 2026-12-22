@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Live Multi-Theme Switcher (managed by chezmoi -> ~/.local/bin/theme-switch)
+# ==============================================================================
+# Switches the active color theme cleanly across Kitty, Starship, Zsh (`fzf` +
+# autosuggestions), Neovim, and future Hyprland/Waybar/Fuzzel/Mako layers
+# WITHOUT mutating chezmoi-managed config files (zero `chezmoi diff` drift).
+#
+# Usage:
+#   theme-switch              # Interactive picker (fzf in terminal)
+#   theme-switch --gui        # Interactive picker via fuzzel (Hyprland)
+#   theme-switch <name>       # Switch directly (e.g. `theme-switch eva-01`)
+#   theme-switch --toggle     # Cycle to the next available theme
+#   theme-switch --list       # List available themes
+#   theme-switch --current    # Print the currently active theme name
+
+set -euo pipefail
+
+THEMES_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/themes"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/theme"
+STARSHIP_SRC="${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml"
+
+mkdir -p "$STATE_DIR"
+
+list_themes() {
+  local dir
+  for dir in "$THEMES_DIR"/*/; do
+    [[ -d "$dir" ]] && basename "$dir"
+  done | sort
+}
+
+current_theme() {
+  if [[ -f "$STATE_DIR/current" ]]; then
+    cat "$STATE_DIR/current"
+  else
+    echo "tokyo-night"
+  fi
+}
+
+apply_theme() {
+  local theme="$1"
+  local theme_dir="$THEMES_DIR/$theme"
+
+  if [[ ! -d "$theme_dir" ]]; then
+    echo "Unknown theme: '$theme'" >&2
+    echo "Available themes:" >&2
+    list_themes | sed 's/^/  - /' >&2
+    exit 1
+  fi
+
+  # 1. Record active theme name in XDG state (outside Git & chezmoi).
+  printf '%s\n' "$theme" > "$STATE_DIR/current"
+
+  # 2. Update symlinks for every component provided by the theme.
+  local file base
+  for file in "$theme_dir"/*; do
+    [[ -f "$file" ]] || continue
+    base="$(basename "$file")"
+    ln -sfn "$file" "$STATE_DIR/$base"
+  done
+
+  # 3. Generate active Starship config from the single managed source file,
+  #    swapping only the `palette = "..."` key (underscores for TOML table name).
+  if [[ -f "$STARSHIP_SRC" ]]; then
+    local palette_key="${theme//-/_}"
+    sed "s/^palette = \".*\"/palette = \"${palette_key}\"/" "$STARSHIP_SRC" > "$STATE_DIR/starship.toml"
+  fi
+
+  # 4. Live-reload running applications silently (guarded so nothing fails).
+  # Kitty reloads `kitty.conf` and included theme colors on SIGUSR1.
+  pkill -USR1 -x kitty 2>/dev/null || true
+
+  # Neovim reloads its colorscheme via our SIGUSR1 handler in lua/config/theme.lua.
+  pkill -USR1 -x nvim 2>/dev/null || true
+
+  # Future Hyprland / Wayland UI hooks (Blocks 6-8; no-op when not running).
+  if command -v hyprctl >/dev/null 2>&1 && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+    hyprctl reload >/dev/null 2>&1 || true
+  fi
+  pkill -SIGUSR2 -x waybar 2>/dev/null || true
+  if command -v makoctl >/dev/null 2>&1 && pgrep -x mako >/dev/null 2>&1; then
+    makoctl reload >/dev/null 2>&1 || true
+  fi
+
+  printf 'Active theme switched to: %s\n' "$theme"
+}
+
+pick_interactive() {
+  local mode="${1:-cli}"
+  local active
+  active="$(current_theme)"
+
+  local selection=""
+  if [[ "$mode" == "gui" ]] && command -v fuzzel >/dev/null 2>&1; then
+    selection="$(list_themes | fuzzel --dmenu --prompt "Theme ($active)> ")" || exit 0
+  elif command -v fzf >/dev/null 2>&1; then
+    selection="$(list_themes | fzf --height=40% --reverse --border --prompt="Theme ($active)> ")" || exit 0
+  else
+    echo "Available themes (active: $active):"
+    list_themes | sed 's/^/  - /'
+    echo "Run: theme-switch <name>"
+    exit 0
+  fi
+
+  [[ -n "$selection" ]] && apply_theme "$selection"
+}
+
+toggle_theme() {
+  local active themes=() idx=0 next_idx=0
+  active="$(current_theme)"
+  mapfile -t themes < <(list_themes)
+
+  if (( ${#themes[@]} == 0 )); then
+    echo "No themes found in $THEMES_DIR" >&2
+    exit 1
+  fi
+
+  for idx in "${!themes[@]}"; do
+    if [[ "${themes[$idx]}" == "$active" ]]; then
+      next_idx=$(( (idx + 1) % ${#themes[@]} ))
+      break
+    fi
+  done
+
+  apply_theme "${themes[$next_idx]}"
+}
+
+case "${1:-}" in
+  "")
+    pick_interactive "cli"
+    ;;
+  --gui)
+    pick_interactive "gui"
+    ;;
+  --toggle|-t)
+    toggle_theme
+    ;;
+  --list|-l)
+    list_themes
+    ;;
+  --current|-c)
+    current_theme
+    ;;
+  --help|-h)
+    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+    ;;
+  *)
+    apply_theme "$1"
+    ;;
+esac
