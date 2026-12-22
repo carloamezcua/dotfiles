@@ -52,6 +52,22 @@ bindkey '^[[B' down-line-or-beginning-search
 [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/aliases.zsh" ]] && \
     source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/aliases.zsh"
 
+# --- Live Theme Sync (`fzf` + autosuggestions) --------------------------------
+# Reloads shell palette variables automatically whenever `theme-switch` updates
+# `~/.local/state/theme/current` (zero overhead when unchanged).
+_ACTIVE_SHELL_THEME=""
+_sync_shell_theme() {
+    local state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/theme"
+    local current=""
+    [[ -r "$state_dir/current" ]] && current="$(<"$state_dir/current")"
+    if [[ -n "$current" && "$current" != "$_ACTIVE_SHELL_THEME" ]]; then
+        [[ -r "$state_dir/zsh.theme" ]] && source "$state_dir/zsh.theme"
+        [[ -f "$state_dir/starship.toml" ]] && export STARSHIP_CONFIG="$state_dir/starship.toml"
+        _ACTIVE_SHELL_THEME="$current"
+    fi
+}
+precmd_functions+=(_sync_shell_theme)
+
 # --- Modern CLI Integrations (guarded so missing tools never error) -----------
 # fzf: Ctrl+R (history), Ctrl+T (files), Alt+C (directories)
 if command -v fzf >/dev/null 2>&1; then
@@ -91,3 +107,6 @@ for _plugin in \
     fi
 done
 unset _plugin
+
+# Apply the currently active theme immediately on shell startup.
+_sync_shell_theme

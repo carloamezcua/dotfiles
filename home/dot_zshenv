@@ -34,5 +34,12 @@ fi
 export PAGER="less"
 export LESS="-FRX"
 
-# Inherit Kitty's Tokyo Night ANSI palette inside `bat`.
+# Inherit Kitty's active ANSI palette inside `bat`.
 export BAT_THEME="ansi"
+
+# --- Active Theme State (Starship) --------------------------------------------
+# Uses the live-generated config under XDG state (`theme-switch`) so theme
+# changes apply immediately on the next prompt without causing chezmoi drift.
+if [[ -f "$XDG_STATE_HOME/theme/starship.toml" ]]; then
+    export STARSHIP_CONFIG="$XDG_STATE_HOME/theme/starship.toml"
+fi

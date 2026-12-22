@@ -32,6 +32,16 @@ red     = "#f7768e"
 muted   = "#565f89"
 text    = "#c0caf5"
 
+[palettes.eva_01]
+blue    = "#a782f5"
+cyan    = "#6bd6e0"
+purple  = "#c88cf5"
+green   = "#86e06c"
+yellow  = "#f59e56"
+red     = "#f26b7a"
+muted   = "#6d648c"
+text    = "#ded9f2"
+
 [directory]
 style = "bold blue"
 truncation_length = 3
