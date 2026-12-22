@@ -8,3 +8,6 @@
 git          # Distributed version control (preinstalled on Fedora 45, listed explicitly)
 chezmoi      # Dotfiles manager with multi-machine templating (see ADR-0001)
 gh           # GitHub CLI and Git credential helper for github.com / gist.github.com
+
+# --- Block 1: Terminal --------------------------------------------------------
+kitty        # GPU-accelerated terminal emulator with native splits & tabs (see ADR-0002)
