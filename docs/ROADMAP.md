@@ -32,7 +32,7 @@ These two real machines define the initial `desktop` and `laptop` profiles in `h
 - **Dotfiles Manager:** `chezmoi` with `.chezmoiroot` set to `home/` so docs, manifests, and scripts stay cleanly separated from `$HOME`.
 - **Portability:** First-class Fedora 45 support with clean extension points for **multi-distro** (`packages/arch/` contract) and **multi-DE/WM** (`modules.hyprland` + `modules.gnome` flags).
 - **Build Order (GNOME-first → Hyprland):** Build and verify the terminal, shell, editor, and core utilities while safely inside GNOME before enabling Hyprland in dual-session mode (leaving GNOME untouched as a permanent fallback).
-- **Unified Visual Identity:** **Tokyo Night** color palette + **JetBrainsMono Nerd Font** across every layer.
+- **Cohesive Multi-Theme Identity:** Curated **Tokyo Night** (default) + soft-dark **EVA-01** palettes with instant live switching (`theme-switch`), paired with **JetBrainsMono Nerd Font** across every layer.
 - **Public-Safe Policy:** Personal Git identity, machine profile, and module toggles live strictly in local `~/.config/chezmoi/chezmoi.toml` (outside Git).
 - **Documentation Language & Layers:** English throughout the repository, organized in 3 layers:
   1. `README.md`, `docs/ROADMAP.md`, `docs/INSTALL.md`, `docs/QUIRKS.md`, and `CHEATSHEET.md`
@@ -67,9 +67,12 @@ Every block follows the exact same 4-step gate:
   - Deliverables: Clean, line-commented modular Lua config (`options`, `keymaps`, `autocmds`, built-in `<Space>?` cheatsheet, `lazy.nvim` + 5 curated Tokyo Night plugins), `ADR-0004`.
 - [x] **Block 4 — Core Applications (`Obsidian` + `Docker Engine`)** *(completed 2026-12-22)*
   - Deliverables: `Obsidian` (unfiltered Flathub Flatpak + `packages/fedora/flatpak.txt`), `Docker Engine` (`docker-ce` + `docker-compose-plugin`, no Docker Desktop + `packages/fedora/external.txt`), `ADR-0005`. *(Optional OS/hardware workarounds such as the WirePlumber Bluetooth volume fix live separately in `docs/QUIRKS.md`.)*
-- [ ] **Block 5 — Hyprland Core (Dual Session alongside GNOME)**
-  - Deliverables: Curated Hyprland COPR, minimal `hyprland.conf.tmpl` (`Super + arrows`, `Super + Enter` → Kitty, `Super + Q`, `es` layout, Tokyo Night, `desktop`/`laptop` overrides), `ADR-0006` (covering GTX 1050 Ti / `nouveau`).
-- [ ] **Block 6 — Minimalist Hyprland UI (`Waybar` + `Fuzzel` + `Mako`)**
-  - Deliverables: Discreet Waybar (battery shown only on `laptop` profile), Fuzzel launcher, Mako notifications — all Tokyo Night, `ADR-0007`.
-- [ ] **Block 7 — Wayland Session Essentials & Final Polish**
-  - Deliverables: `hyprpaper`, `hyprlock`, `hypridle`, `grim`, `slurp`, `wl-clipboard`, `cliphist`, complete `CHEATSHEET.md`, `ADR-0008`.
+- [x] **Block 5 — Live Multi-Theme Engine (`Tokyo Night` ↔ `EVA-01`)** *(completed 2026-12-22)*
+  - Packages: *(none — zero external dependencies)*
+  - Deliverables: Theme catalog (`home/dot_config/themes/{tokyo-night,eva-01}/`), `~/.local/bin/theme-switch` (`theme` alias) with zero `chezmoi` drift via `~/.local/state/theme/`, live hot-reload for Kitty, Starship, Zsh (`fzf`), and Neovim (`SIGUSR1` + `:ThemeReload`), `ADR-0006`.
+- [ ] **Block 6 — Hyprland Core (Dual Session alongside GNOME)**
+  - Deliverables: Curated Hyprland COPR (`lionheartp/Hyprland`), minimal `hyprland.conf.tmpl` (`Super + arrows`, `Super + Enter` → Kitty, `Super + Q`, `es` layout, theme-aware `colors.conf`, `desktop`/`laptop` overrides), `ADR-0007` (covering GTX 1050 Ti / `nouveau`).
+- [ ] **Block 7 — Minimalist Hyprland UI (`Waybar` + `Fuzzel` + `Mako`)**
+  - Deliverables: Discreet Waybar (battery shown only on `laptop` profile), Fuzzel launcher (+ `Super + T` live theme picker), Mako notifications — all connected to `theme-switch`, `ADR-0008`.
+- [ ] **Block 8 — Wayland Session Essentials & Final Polish**
+  - Deliverables: `hyprpaper` (theme-aware wallpapers), `hyprlock`, `hypridle`, `grim`, `slurp`, `wl-clipboard`, `cliphist`, complete `CHEATSHEET.md`, `ADR-0009`.
