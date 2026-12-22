@@ -1,0 +1,13 @@
+# ==============================================================================
+# Fedora Curated COPR Repositories
+# ==============================================================================
+# Every COPR repository enabled on Fedora is explicitly recorded here along with
+# the exact packages installed from it and the ADR justifying its inclusion.
+#
+# Format: <copr-repo> : <packages>
+
+# --- Block 2: Prompt ----------------------------------------------------------
+# Enable: sudo dnf copr enable -y atim/starship
+# Install: sudo dnf install -y starship
+# See: docs/decisions/0003-modular-zsh-starship-and-modern-cli.md
+atim/starship : starship

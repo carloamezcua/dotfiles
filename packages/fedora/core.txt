@@ -11,3 +11,16 @@ gh           # GitHub CLI and Git credential helper for github.com / gist.github
 
 # --- Block 1: Terminal --------------------------------------------------------
 kitty        # GPU-accelerated terminal emulator with native splits & tabs (see ADR-0002)
+
+# --- Block 2: Shell, Plugins & Modern CLI -------------------------------------
+zsh                      # Primary interactive shell (modular, no Oh My Zsh; see ADR-0003)
+zsh-autosuggestions      # Fish-like inline command suggestions from history
+zsh-syntax-highlighting  # Real-time command validation and syntax highlighting
+fzf                      # Fuzzy finder for history (Ctrl+R), files (Ctrl+T), and dirs (Alt+C)
+zoxide                   # Smarter cd command that learns frequent directories (`z`)
+eza                      # Modern replacement for `ls` with Nerd Font icons and Git status
+bat                      # Modern replacement for `cat` with syntax highlighting and paging
+ripgrep                  # Ultra-fast recursive text search (`rg`)
+fd-find                  # Fast, user-friendly replacement for `find` (`fd`)
+btop                     # Clean interactive resource monitor (CPU, RAM, disk, network)
+fastfetch                # Minimal system information tool for terminal checks
