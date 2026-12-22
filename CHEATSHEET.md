@@ -44,4 +44,19 @@ Every commit must represent **one atomic, focused change** using `<type>(<scope>
 
 ---
 
-*(Terminal, Zsh, Neovim, and Hyprland sections will be appended here as Blocks 1–7 are completed.)*
+## Kitty (Terminal)
+
+| Shortcut / Action | Description |
+| :--- | :--- |
+| `Ctrl+Shift+T` | Open a new tab in the current working directory |
+| `Ctrl+Shift+Enter` | Open a new OS window in the current working directory |
+| `Ctrl+Shift+D` / `Ctrl+Shift+S` | Split pane horizontally / vertically (same directory) |
+| `Ctrl+Shift+M` | Toggle maximize/restore for the active pane (`stack` layout) |
+| `Alt+Shift+Arrows` | Move focus between split panes |
+| `Alt+1` .. `Alt+5` | Jump directly to tab 1–5 |
+| `Ctrl+Shift+A` then `m` / `l` / `1` / `d` | Increase, decrease, set opaque (`1`), or reset background opacity |
+| Select text / Right-click | Copy selection to clipboard automatically / Paste from clipboard |
+
+---
+
+*(Zsh, Neovim, and Hyprland sections will be appended here as Blocks 2–7 are completed.)*
