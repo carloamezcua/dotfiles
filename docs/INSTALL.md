@@ -165,7 +165,29 @@ Updated incrementally as each block in [`docs/ROADMAP.md`](ROADMAP.md) is comple
 
 ---
 
-*(Steps for Blocks 5–7 — Hyprland Core, Waybar/Fuzzel/Mako, and Wayland Session Essentials — will be appended here in exact order as each block is verified.)*
+## Step 6 — Live Multi-Theme Engine (`Tokyo Night` ↔ `EVA-01`) *(Block 5)*
+
+No extra packages are required — this block uses `chezmoi`, Bash, `fzf`, Kitty, Starship, and Neovim already installed in previous steps.
+
+1. Apply the theme catalog, `theme-switch` CLI, and live hooks (`chezmoi` automatically runs `run_onchange_after_init-theme.sh` to initialize `~/.local/state/theme/`):
+   ```bash
+   chezmoi diff
+   chezmoi apply --verbose
+   ```
+2. **Verify:**
+   ```bash
+   theme-switch --list
+   theme-switch eva-01
+   grep '^palette =' ~/.local/state/theme/starship.toml
+   nvim --headless "+lua assert(vim.g.dotfiles_theme == 'eva-01'); print('OK: ' .. vim.g.dotfiles_theme)" +qa
+   theme-switch --toggle
+   chezmoi diff
+   ```
+   Interactive check in **Kitty**: open `nvim ~/Proyectos/dotfiles/README.md` in one Kitty split, and run `theme eva-01` (or `theme` for the interactive `fzf` picker) in a second split — confirm Kitty, Starship, `fzf` (`Ctrl+R`), and the open Neovim window all switch colors live in under a second with empty `chezmoi diff`.
+
+---
+
+*(Steps for Blocks 6–8 — Hyprland Core, Waybar/Fuzzel/Mako, and Wayland Session Essentials — will be appended here in exact order as each block is verified.)*
 
 ---
 

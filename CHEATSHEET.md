@@ -212,4 +212,26 @@ Expected: Obsidian listed in Flatpak, Docker daemon `active`, your user listed i
 
 ---
 
-*(Hyprland, Waybar, Fuzzel, Mako, and Wayland session sections will be appended here as Blocks 5–7 are completed.)*
+## Live Theme Switcher (`Tokyo Night` ↔ `EVA-01`)
+
+| Command / Action | Description |
+| :--- | :--- |
+| `theme` (or `theme-switch`) | Open interactive `fzf` theme picker |
+| `theme eva-01` | Switch live to soft-dark **Neon Genesis Evangelion Unit-01** palette |
+| `theme tokyo-night` | Switch live back to **Tokyo Night (Night)** palette |
+| `theme --toggle` (`-t`) | Toggle to the next available theme in one shot |
+| `theme --list` / `theme --current` | List installed themes / Show currently active theme |
+| `:ThemeReload` *(inside Neovim)* | Manually reload the active theme (open Neovim windows also hot-reload via `SIGUSR1`) |
+
+**Quick verification test (Block 5 — Live Theme Engine):**
+```bash
+theme --list
+theme eva-01 && grep '^palette =' ~/.local/state/theme/starship.toml
+nvim --headless "+lua assert(vim.g.dotfiles_theme == 'eva-01'); print('OK: ' .. vim.g.dotfiles_theme)" +qa
+theme --toggle && chezmoi diff
+```
+Interactive check in **Kitty**: open `nvim ~/Proyectos/dotfiles/README.md` in one pane (`Ctrl+Shift+S` to split), then run `theme eva-01` in the other pane — both Kitty, the next Starship prompt, `Ctrl+R` (`fzf`), and the already-open Neovim window switch live immediately with zero `chezmoi diff`.
+
+---
+
+*(Hyprland, Waybar, Fuzzel, Mako, and Wayland session sections will be appended here as Blocks 6–8 are completed.)*
