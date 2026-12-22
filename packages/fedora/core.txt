@@ -24,3 +24,6 @@ ripgrep                  # Ultra-fast recursive text search (`rg`)
 fd-find                  # Fast, user-friendly replacement for `find` (`fd`)
 btop                     # Clean interactive resource monitor (CPU, RAM, disk, network)
 fastfetch                # Minimal system information tool for terminal checks
+
+# --- Block 3: Terminal Editor -------------------------------------------------
+neovim                   # Extensible, Lua-configured modal editor (see ADR-0004)
