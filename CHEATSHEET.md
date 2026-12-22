@@ -186,4 +186,30 @@ Interactive checks (`nvim ~/Proyectos/dotfiles/README.md`):
 
 ---
 
-*(System Fixes, Docker, and Hyprland sections will be appended here as Blocks 4–7 are completed.)*
+## Core Applications (`Obsidian` & `Docker Engine`)
+
+| Command / Alias | Description |
+| :--- | :--- |
+| `flatpak run md.obsidian.Obsidian` | Launch Obsidian from terminal |
+| `flatpak update` | Update Obsidian and all installed Flatpak apps |
+| `dps` | Compact running containers table (`docker ps --format ...`) |
+| `dc` / `dcu` / `dcd` / `dcl` | `docker compose` / `up -d` / `down` / `logs -f` |
+| `docker system df` | Check disk space used by images, containers, and volumes |
+| `docker system prune` | Clean up stopped containers, unused networks, and dangling images |
+| `sudo systemctl status docker` | Check Docker daemon service health |
+
+**Quick verification test (Block 4 — Obsidian & Docker Engine):**
+```bash
+flatpak list --app | grep -i obsidian
+docker --version && docker compose version
+systemctl is-active docker && getent group docker
+```
+Test container execution without `sudo` (if you just ran `usermod -aG docker`, run `newgrp docker` once or log out and back in first):
+```bash
+docker run --rm hello-world && dps
+```
+Expected: Obsidian listed in Flatpak, Docker daemon `active`, your user listed in group `docker`, and `hello-world` runs cleanly without `sudo`.
+
+---
+
+*(Hyprland, Waybar, Fuzzel, Mako, and Wayland session sections will be appended here as Blocks 5–7 are completed.)*
