@@ -1,0 +1,75 @@
+# Genesis Plan & Incremental Build Roadmap
+
+> **Started:** 2026-12-22  
+> **Origin OS:** Clean Fedora Linux 45 (Workstation Edition, GNOME/Wayland, Btrfs)  
+> **Methodology:** Atomic, block-by-block implementation — never install everything at once.
+
+---
+
+## 1. Why This Repository Was Started From Scratch
+
+An earlier Fedora installation on the primary laptop accumulated configurations, duplicated tools (multiple terminals, overlapping container runtimes, mixed color themes, unused framework plugins, and `.bak` backups), and tweaks whose original rationale had been forgotten.
+
+This repository was initialized on a **completely clean Fedora 45 installation** with a single non-negotiable rule:
+
+> **Every piece of configuration must be understood, tested in isolation, and documented before adding the next one.**
+
+---
+
+## 2. Target Hardware & Profile Baselines
+
+These two real machines define the initial `desktop` and `laptop` profiles in `home/.chezmoi.toml.tmpl`:
+
+| Profile | Hardware | CPU / GPU | Display & Input | Key Constraints |
+| :--- | :--- | :--- | :--- | :--- |
+| **`desktop`** *(build host)* | Custom Desktop (`chassis_type: 3`) | Intel Core i5-9400 / **NVIDIA GTX 1050 Ti (Pascal)** | Fixed desktop display, no battery, `es` keyboard | Stay on **`nouveau`** — RPM Fusion `akmod-nvidia` 620.x drops Pascal GPUs |
+| **`laptop`** *(secondary target)* | HUAWEI `MCLG-XX` (`chassis_type: 10`) | Intel Core i5-13420H / **Intel UHD Graphics** | `eDP-1` 1920×1200 @ `1.25×` + `HDMI-A-1` 1920×1080 @ `1.25×`, I2C touchpad, `BAT0` | Battery indicator in Waybar, touchpad `tap-to-click`, fractional scale `1.25`, Mesa Intel driver |
+
+---
+
+## 3. Architectural Commitments Made on Day 0
+
+- **Dotfiles Manager:** `chezmoi` with `.chezmoiroot` set to `home/` so docs, manifests, and scripts stay cleanly separated from `$HOME`.
+- **Portability:** First-class Fedora 45 support with clean extension points for **multi-distro** (`packages/arch/` contract) and **multi-DE/WM** (`modules.hyprland` + `modules.gnome` flags).
+- **Build Order (GNOME-first → Hyprland):** Build and verify the terminal, shell, editor, and core utilities while safely inside GNOME before enabling Hyprland in dual-session mode (leaving GNOME untouched as a permanent fallback).
+- **Unified Visual Identity:** **Tokyo Night** color palette + **JetBrainsMono Nerd Font** across every layer.
+- **Public-Safe Policy:** Personal Git identity, machine profile, and module toggles live strictly in local `~/.config/chezmoi/chezmoi.toml` (outside Git).
+- **Documentation Language & Layers:** English throughout the repository, organized in 3 layers:
+  1. `README.md`, `docs/ROADMAP.md`, and `CHEATSHEET.md`
+  2. Numbered ADRs in `docs/decisions/`
+  3. Inline section comments inside every config file.
+
+---
+
+## 4. Incremental Execution & Commit Protocol
+
+Every block follows the exact same 4-step gate:
+
+1. **Propose:** Review exact packages to install and files to create/modify before executing.
+2. **Apply:** Implement *only* the scoped block.
+3. **Document:** Add its ADR in `docs/decisions/`, update `packages/fedora/`, and append shortcuts to `CHEATSHEET.md`.
+4. **Verify & Commit Atomically:** Run automated checks + manual user test → mark the block complete below → split changes into **atomic Conventional Commits in English** (one focused logical concern per commit, e.g. `chore(packages): ...`, `feat(kitty): ...`, `docs(adr): ...`, `docs(roadmap): ...`).
+
+---
+
+## 5. Build Roadmap
+
+- [x] **Block 0 — Foundation & Repository Architecture** *(completed 2026-12-22)*
+  - Packages: `chezmoi`, `gh`
+  - Deliverables: `.chezmoiroot`, `README.md`, `docs/ROADMAP.md`, `CHEATSHEET.md`, `packages/` layout, `home/.chezmoi.toml.tmpl`, `home/.chezmoiignore`, `home/dot_gitconfig.tmpl`, `ADR-0001`, GitHub remote setup.
+- [ ] **Block 1 — Typography & Terminal (`JetBrainsMono Nerd Font` + `Kitty`)**
+  - Deliverables: Nerd Font install, Tokyo Night `kitty.conf` (`copy_on_select`, powerline tabs, cwd-preserving splits, scrollback 10000), `ADR-0002`.
+- [ ] **Block 2 — Modular Shell, Prompt & Modern CLI (`Zsh` + `Starship`)**
+  - Packages: `zsh`, `zsh-autosuggestions`, `zsh-syntax-highlighting`, `starship` (COPR), `fzf`, `zoxide`, `eza`, `bat`, `ripgrep`, `fd-find`, `btop`, `fastfetch`.
+  - Deliverables: `.zshenv`, clean modular `.zshrc` (replacing Oh My Zsh), Tokyo Night `starship.toml`, `ADR-0003`.
+- [ ] **Block 3 — Modular Terminal Editor (`Neovim` in Lua)**
+  - Packages: `neovim`.
+  - Deliverables: Clean, line-commented Lua config with Tokyo Night, `ADR-0004`.
+- [ ] **Block 4 — System Fixes & Core Applications**
+  - Deliverables: WirePlumber Bluetooth hardware-volume fix (`80-bluez-volume.conf`), `Obsidian` (Flatpak), `Docker Engine` (`docker-ce` + `docker-compose-plugin`, no Docker Desktop), `ADR-0005`.
+- [ ] **Block 5 — Hyprland Core (Dual Session alongside GNOME)**
+  - Deliverables: Curated Hyprland COPR, minimal `hyprland.conf.tmpl` (`Super + arrows`, `Super + Enter` → Kitty, `Super + Q`, `es` layout, Tokyo Night, `desktop`/`laptop` overrides), `ADR-0006` (covering GTX 1050 Ti / `nouveau`).
+- [ ] **Block 6 — Minimalist Hyprland UI (`Waybar` + `Fuzzel` + `Mako`)**
+  - Deliverables: Discreet Waybar (battery shown only on `laptop` profile), Fuzzel launcher, Mako notifications — all Tokyo Night, `ADR-0007`.
+- [ ] **Block 7 — Wayland Session Essentials & Final Polish**
+  - Deliverables: `hyprpaper`, `hyprlock`, `hypridle`, `grim`, `slurp`, `wl-clipboard`, `cliphist`, complete `CHEATSHEET.md`, `ADR-0008`.
