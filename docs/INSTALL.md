@@ -99,7 +99,39 @@ Updated incrementally as each block in [`docs/ROADMAP.md`](ROADMAP.md) is comple
 
 ---
 
-*(Steps for Blocks 3–7 — Neovim, System Fixes/Obsidian/Docker, and Hyprland — will be appended here in exact order as each block is verified.)*
+## Step 4 — Modular Terminal Editor (`Neovim` in Lua) *(Block 3)*
+
+1. Install `neovim` from official Fedora repositories:
+   ```bash
+   sudo dnf install -y neovim
+   ```
+2. Apply the modular Neovim configuration (`~/.config/nvim/init.lua` and `lua/` modules):
+   ```bash
+   chezmoi diff
+   chezmoi apply --verbose
+   ```
+3. Bootstrap `lazy.nvim` and install the curated plugins non-interactively (or simply launch `nvim` once):
+   ```bash
+   nvim --headless "+Lazy! sync" +qa
+   ```
+4. **Verify:**
+   Run the automated CLI verification:
+   ```bash
+   nvim --version | head -n 1
+   zsh -lc 'echo "EDITOR=$EDITOR VISUAL=$VISUAL"'
+   nvim --headless "+lua assert(vim.g.colors_name == 'tokyonight-night'); assert(vim.o.clipboard == 'unnamedplus'); print('OK: plugins=' .. #require('lazy').plugins())" +qa
+   chezmoi diff
+   ```
+   Then run a quick interactive test inside **Kitty** (`nvim ~/Proyectos/dotfiles/README.md`):
+   - Confirm Tokyo Night transparent background (matching Kitty) and the `lualine` status bar at the bottom.
+   - Press `Space` and pause ~300 ms → confirm the `which-key` popup lists your shortcut groups (`Find`, `Git`, `Buffer`, `Splits`).
+   - Press `Space` then `f` `f` (find files via `fd`) and `Space` then `f` `g` (live grep via `rg`).
+   - Press `yy` on any line → confirm brief yank highlight and verify Wayland clipboard sync in another terminal tab with `wl-paste`.
+   - Edit a line inside a Git repo → confirm `gitsigns` shows a marker in the left gutter, then undo with `u` and quit with `:q`.
+
+---
+
+*(Steps for Blocks 4–7 — System Fixes/Obsidian/Docker and Hyprland — will be appended here in exact order as each block is verified.)*
 
 ---
 
