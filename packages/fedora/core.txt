@@ -1,0 +1,10 @@
+# ==============================================================================
+# Fedora Core Packages (Official `fedora` & `updates` repositories)
+# ==============================================================================
+# Format: one package per line; comments explain why each package is installed.
+# Grows incrementally as each build block is verified.
+
+# --- Block 0: Foundation & Version Control ------------------------------------
+git          # Distributed version control (preinstalled on Fedora 45, listed explicitly)
+chezmoi      # Dotfiles manager with multi-machine templating (see ADR-0001)
+gh           # GitHub CLI and Git credential helper for github.com / gist.github.com
