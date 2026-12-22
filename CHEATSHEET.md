@@ -1,6 +1,31 @@
-# Cheatsheet
+# Cheatsheet & Self-Contained Field Guide
 
-Living quick reference for daily commands and keybindings. Updated incrementally as each block is added.
+Living hands-on reference covering how this repository works, daily workflows, keyboard shortcuts, and quick verification tests. Updated incrementally with every block.
+
+---
+
+## Mental Model: The 3 Key Locations
+
+| Location | Role | Tracked in Git? |
+| :--- | :--- | :--- |
+| `~/.local/share/chezmoi` *(symlinked at `~/Proyectos/dotfiles`)* | **Source repository** (templates, docs, ADRs, package manifests) | **Yes** (public GitHub repo) |
+| `~/.config/chezmoi/chezmoi.toml` | **Machine-local data** (`profile`, `distro`, personal `git.name` / `git.email`, active modules) | **No** (private & local only) |
+| `$HOME` (`~/.gitconfig`, `~/.zshrc`, `~/.config/...`) | **Live active files** read by your programs, rendered by `chezmoi apply` | **No** (generated target) |
+
+### Daily Edit Workflow
+```bash
+# 1. Edit a managed config (either via chezmoi or directly under ~/Proyectos/dotfiles/home/)
+chezmoi edit ~/.zshrc
+
+# 2. Preview exact changes before touching $HOME
+chezmoi diff
+
+# 3. Apply changes to $HOME
+chezmoi apply --verbose
+
+# 4. Commit atomically from the repo
+cd ~/Proyectos/dotfiles && git status -sb
+```
 
 ---
 
@@ -57,6 +82,34 @@ Every commit must represent **one atomic, focused change** using `<type>(<scope>
 | `Ctrl+Shift+A` then `m` / `l` / `1` / `d` | Increase, decrease, set opaque (`1`), or reset background opacity |
 | Select text / Right-click | Copy selection to clipboard automatically / Paste from clipboard |
 
+**Quick visual test (Nerd Font glyphs + ligatures):**
+```bash
+printf '\ue0b0 \ue0a0 \uf015 \uf120  -> != ===\n'
+```
+
 ---
 
-*(Zsh, Neovim, and Hyprland sections will be appended here as Blocks 2–7 are completed.)*
+## Zsh & Modern CLI
+
+| Shortcut / Command | Description |
+| :--- | :--- |
+| `Right arrow` | Accept inline autosuggestion from history |
+| `Up` / `Down` | Search history matching what you already typed |
+| `Ctrl+R` | Fuzzy-search command history with `fzf` |
+| `Ctrl+T` / `Alt+C` | Fuzzy-find file to insert / Fuzzy-`cd` into subdirectory (`fzf`) |
+| `z <name>` / `zi` | Jump to a frequent directory (`zoxide`) / interactive picker |
+| `ls` / `ll` / `la` / `lt` | Modern listing & tree view with Nerd Font icons and Git status (`eza`) |
+| `bat <file>` | View file with syntax highlighting and paging |
+| `rg <pattern>` / `fd <name>` | Fast recursive content search (`ripgrep`) / file search (`fd-find`) |
+| `btop` / `fastfetch` | Interactive system monitor / quick system summary |
+| `gs` / `gd` / `gl` | Short Git aliases (`status -sb`, `diff`, `log --oneline --graph`) |
+| `czs` / `czd` / `cza` / `czcd` | Short `chezmoi` aliases (`status`, `diff`, `apply --verbose`, `cd`) |
+
+**Quick verification test:**
+```bash
+which agy && fastfetch && ll ~/Proyectos/dotfiles
+```
+
+---
+
+*(Neovim and Hyprland sections will be appended here as Blocks 3–7 are completed.)*
