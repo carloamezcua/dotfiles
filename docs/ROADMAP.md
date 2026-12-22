@@ -70,8 +70,8 @@ Every block follows the exact same 4-step gate:
 - [x] **Block 5 — Live Multi-Theme Engine (`Tokyo Night` ↔ `EVA-01`)** *(completed 2026-12-22)*
   - Packages: *(none — zero external dependencies)*
   - Deliverables: Theme catalog (`home/dot_config/themes/{tokyo-night,eva-01}/`), `~/.local/bin/theme-switch` (`theme` alias) with zero `chezmoi` drift via `~/.local/state/theme/`, live hot-reload for Kitty, Starship, Zsh (`fzf`), and Neovim (`SIGUSR1` + `:ThemeReload`), `ADR-0006`.
-- [ ] **Block 6 — Hyprland Core (Dual Session alongside GNOME)**
-  - Deliverables: Curated Hyprland COPR (`lionheartp/Hyprland`), minimal `hyprland.conf.tmpl` (`Super + arrows`, `Super + Enter` → Kitty, `Super + Q`, `es` layout, theme-aware `colors.conf`, `desktop`/`laptop` overrides), `ADR-0007` (covering GTX 1050 Ti / `nouveau`).
+- [x] **Block 6 — Hyprland Core (Dual Session alongside GNOME)** *(completed 2026-12-22)*
+  - Deliverables: Curated Hyprland COPR (`lionheartp/Hyprland`, Hyprland `0.57.2`), native Lua `hyprland.lua.tmpl` (`Super + arrows`, `Super + Enter` → Kitty, `Super + Q`, `Super + T` live theme toggle, `es` layout, theme-aware `hyprland.lua` palettes, `desktop`/`laptop` overrides), `ADR-0007` (covering GTX 1050 Ti / `nouveau`).
 - [ ] **Block 7 — Minimalist Hyprland UI (`Waybar` + `Fuzzel` + `Mako`)**
   - Deliverables: Discreet Waybar (battery shown only on `laptop` profile), Fuzzel launcher (+ `Super + T` live theme picker), Mako notifications — all connected to `theme-switch`, `ADR-0008`.
 - [ ] **Block 8 — Wayland Session Essentials & Final Polish**
