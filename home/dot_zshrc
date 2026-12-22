@@ -1,0 +1,93 @@
+# ==============================================================================
+# Modular Zsh Configuration (managed by chezmoi -> ~/.zshrc)
+# ==============================================================================
+# Clean, fast, transparent Zsh setup without heavy frameworks (no Oh My Zsh).
+# Compatible across Fedora and Arch Linux plugin paths.
+# See: docs/decisions/0003-modular-zsh-starship-and-modern-cli.md
+
+# --- History (XDG-clean, no ~/.zsh_history clutter) ---------------------------
+mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/zsh"
+HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history"
+HISTSIZE=10000
+SAVEHIST=10000
+
+setopt APPEND_HISTORY          # Append to history instead of overwriting
+setopt SHARE_HISTORY           # Share history live across open terminals
+setopt HIST_IGNORE_DUPS        # Skip consecutive duplicate commands
+setopt HIST_IGNORE_ALL_DUPS    # Remove older duplicate entries
+setopt HIST_IGNORE_SPACE       # Prefix a command with a space to exclude it
+setopt HIST_REDUCE_BLANKS      # Trim superfluous whitespace
+
+# --- Shell Ergonomics ---------------------------------------------------------
+setopt AUTO_CD                 # Type a directory path directly to cd into it
+setopt INTERACTIVE_COMMENTS    # Allow `# comments` in interactive commands
+unsetopt BEEP                  # Disable terminal bell
+
+# --- Native Completion System -------------------------------------------------
+mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+autoload -Uz compinit
+compinit -d "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
+
+# Case-insensitive completion and visual menu selection.
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+zstyle ':completion:*' menu select
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
+# --- Standard Keybindings (Emacs mode + expected terminal keys) ---------------
+bindkey -e
+bindkey '^[[H'  beginning-of-line        # Home
+bindkey '^[[F'  end-of-line              # End
+bindkey '^[[3~' delete-char              # Delete
+bindkey '^[[1;5C' forward-word           # Ctrl+Right
+bindkey '^[[1;5D' backward-word          # Ctrl+Left
+
+# Prefix-based history search with Up/Down arrows.
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search
+
+# --- Modular Aliases ----------------------------------------------------------
+[[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/aliases.zsh" ]] && \
+    source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/aliases.zsh"
+
+# --- Modern CLI Integrations (guarded so missing tools never error) -----------
+# fzf: Ctrl+R (history), Ctrl+T (files), Alt+C (directories)
+if command -v fzf >/dev/null 2>&1; then
+    export FZF_DEFAULT_OPTS="--color=bg+:#283457,bg:#1a1b26,spinner:#7dcfff,hl:#7aa2f7,fg:#c0caf5,header:#7aa2f7,info:#bb9af7,pointer:#7dcfff,marker:#9ece6a,fg+:#c0caf5,prompt:#7aa2f7,hl+:#7dcfff"
+    source <(fzf --zsh)
+fi
+
+# zoxide: smart directory jumping (`z <query>`)
+if command -v zoxide >/dev/null 2>&1; then
+    eval "$(zoxide init zsh)"
+fi
+
+# starship: minimalist Tokyo Night prompt
+if command -v starship >/dev/null 2>&1; then
+    eval "$(starship init zsh)"
+fi
+
+# --- Native Distro Plugins (Fedora & Arch paths supported automatically) ------
+# 1. zsh-autosuggestions
+for _plugin in \
+    /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+    /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh; do
+    if [[ -r "$_plugin" ]]; then
+        ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#565f89"
+        source "$_plugin"
+        break
+    fi
+done
+
+# 2. zsh-syntax-highlighting (MUST be sourced last)
+for _plugin in \
+    /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+    /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+    if [[ -r "$_plugin" ]]; then
+        source "$_plugin"
+        break
+    fi
+done
+unset _plugin

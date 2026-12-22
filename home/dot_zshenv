@@ -1,0 +1,38 @@
+# ==============================================================================
+# Zsh Environment (managed by chezmoi -> ~/.zshenv)
+# ==============================================================================
+# Sourced by ALL Zsh invocations (interactive, non-interactive, login, scripts).
+# Keep this file fast, side-effect free, and limited to environment variables.
+# See: docs/decisions/0003-modular-zsh-starship-and-modern-cli.md
+
+# --- XDG Base Directories -----------------------------------------------------
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+
+# --- Clean, Deduplicated PATH -------------------------------------------------
+# `typeset -U path` guarantees no duplicate entries in $PATH.
+typeset -U path PATH
+path=(
+    "$HOME/.local/bin"
+    "$HOME/bin"
+    $path
+)
+export PATH
+
+# --- Default Editor & Pager ---------------------------------------------------
+# Automatically uses Neovim once installed (Block 3), falling back to nano.
+if command -v nvim >/dev/null 2>&1; then
+    export EDITOR="nvim"
+    export VISUAL="nvim"
+else
+    export EDITOR="nano"
+    export VISUAL="nano"
+fi
+
+export PAGER="less"
+export LESS="-FRX"
+
+# Inherit Kitty's Tokyo Night ANSI palette inside `bat`.
+export BAT_THEME="ansi"
