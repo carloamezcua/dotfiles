@@ -1,0 +1,109 @@
+# Fresh-Machine Installation Guide (Fedora 45)
+
+This guide records **every exact command executed in chronological order** to reproduce this setup from a clean Fedora Workstation installation—no hidden steps, no guesswork, and nothing left out of order.
+
+Updated incrementally as each block in [`docs/ROADMAP.md`](ROADMAP.md) is completed and verified.
+
+---
+
+## Prerequisites
+
+- Fresh **Fedora Linux 45 (Workstation Edition)** installation updated with `sudo dnf upgrade --refresh`.
+- Working internet connection and a user account with `sudo` privileges.
+
+---
+
+## Step 1 — Foundation (`chezmoi` + `gh`) *(Block 0)*
+
+1. Install `chezmoi` and the GitHub CLI:
+   ```bash
+   sudo dnf install -y chezmoi gh
+   ```
+2. Authenticate GitHub CLI (select `GitHub.com` → `HTTPS` → `Yes` to authenticate Git → `Login with a web browser`):
+   ```bash
+   gh auth login
+   ```
+3. Initialize `chezmoi` from this repository (prompts once for machine profile `desktop`/`laptop`, local `git.name`, `git.email`, and active desktop modules; stored locally in `~/.config/chezmoi/chezmoi.toml`, outside Git):
+   ```bash
+   chezmoi init carloamezcua
+   ```
+4. *(Optional convenience)* Create a symlink inside `~/Proyectos` pointing to the canonical `chezmoi` source directory:
+   ```bash
+   mkdir -p ~/Proyectos
+   ln -sfn ~/.local/share/chezmoi ~/Proyectos/dotfiles
+   ```
+5. Preview and apply managed files (`~/.gitconfig`):
+   ```bash
+   chezmoi diff
+   chezmoi apply --verbose
+   ```
+6. **Verify:**
+   ```bash
+   chezmoi doctor
+   git config --list --show-origin
+   ```
+
+---
+
+## Step 2 — Typography & Terminal (`JetBrainsMono Nerd Font` + `Kitty`) *(Block 1)*
+
+1. Install `kitty` from official Fedora repositories:
+   ```bash
+   sudo dnf install -y kitty
+   ```
+2. Install **JetBrainsMono Nerd Font** into `~/.local/share/fonts/JetBrainsMonoNerdFont/` using the idempotent helper script:
+   ```bash
+   ~/.local/share/chezmoi/scripts/install-fonts.sh
+   ```
+3. Apply `kitty` configuration (if not already applied in Step 1):
+   ```bash
+   chezmoi diff
+   chezmoi apply --verbose
+   ```
+4. **Verify:**
+   ```bash
+   fc-list : family | grep -i "JetBrainsMono Nerd Font"
+   kitty --version
+   ```
+   Launch **Kitty** and confirm Tokyo Night colors, Nerd Font glyphs (`printf '\ue0b0 \ue0a0 \uf015 \uf120  -> != ===\n'`), copy-on-select, right-click paste, and tabs (`Ctrl+Shift+T`).
+
+---
+
+## Step 3 — Modular Shell, Prompt & Modern CLI (`Zsh` + `Starship`) *(Block 2)*
+
+1. Install `zsh`, native Fedora Zsh plugins, and modern CLI utilities:
+   ```bash
+   sudo dnf install -y \
+     zsh zsh-autosuggestions zsh-syntax-highlighting \
+     fzf zoxide eza bat ripgrep fd-find btop fastfetch
+   ```
+2. Enable the curated COPR repository for `starship` and install it:
+   ```bash
+   sudo dnf copr enable -y atim/starship
+   sudo dnf install -y starship
+   ```
+3. Set `zsh` as the default login shell:
+   ```bash
+   chsh -s /usr/bin/zsh
+   ```
+4. Apply Zsh and Starship configs (`~/.zshenv`, `~/.zshrc`, `~/.config/zsh/aliases.zsh`, `~/.config/starship.toml`):
+   ```bash
+   chezmoi diff
+   chezmoi apply --verbose
+   ```
+5. **Verify:**
+   Open **Kitty** (log out and back in for `chsh` to apply automatically, or run `zsh` immediately) and confirm:
+   - Two-line Tokyo Night Starship prompt
+   - Inline autosuggestions (`Right arrow`) and live syntax highlighting
+   - `Ctrl+R` fuzzy history search (`fzf`), `ll` (`eza`), `z` (`zoxide`), `fastfetch`, `btop`, and `which agy`
+
+---
+
+*(Steps for Blocks 3–7 — Neovim, System Fixes/Obsidian/Docker, and Hyprland — will be appended here in exact order as each block is verified.)*
+
+---
+
+## Expected Behavior & Troubleshooting Notes
+
+- **`Warning: Pending offline transaction has been invalidated` during `dnf install`:** Normal and harmless on Fedora Workstation. It simply means GNOME Software had staged an offline update in the background, and `dnf5` invalidated it to avoid conflicting with your CLI transaction.
+- **New terminal windows still open `bash` right after `chsh -s /usr/bin/zsh`:** Normal until you log out and log back in (or reboot), because your current desktop session cached `SHELL=/bin/bash` at login. Until then, run `zsh` to test immediately. Verify the change took effect with `getent passwd "$USER"`.

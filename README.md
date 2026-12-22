@@ -55,6 +55,7 @@ dotfiles/
 
 ## Documentation Index
 
+- **[Step-by-Step Installation Guide](docs/INSTALL.md)** — Exact chronological commands to reproduce the full setup on a clean machine.
 - **[Genesis Plan & Build Roadmap](docs/ROADMAP.md)** — How this repository was started, target machine baselines, and block-by-block progress.
 - **[Architecture Decision Records](docs/decisions/)** — Detailed rationale behind every tool and trade-off.
 - **[Cheatsheet](CHEATSHEET.md)** — Daily `chezmoi`, Git, shell, and Hyprland shortcuts.
