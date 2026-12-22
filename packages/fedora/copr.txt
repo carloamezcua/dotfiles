@@ -11,3 +11,9 @@
 # Install: sudo dnf install -y starship
 # See: docs/decisions/0003-modular-zsh-starship-and-modern-cli.md
 atim/starship : starship
+
+# --- Block 6: Hyprland Core (Dual Session alongside GNOME) --------------------
+# Enable: sudo dnf copr enable -y lionheartp/Hyprland
+# Install: sudo dnf install -y hyprland xdg-desktop-portal-hyprland hyprpolkitagent
+# See: docs/decisions/0007-hyprland-dual-session-and-nouveau.md
+lionheartp/Hyprland : hyprland xdg-desktop-portal-hyprland hyprpolkitagent

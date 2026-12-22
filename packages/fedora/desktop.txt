@@ -1,0 +1,8 @@
+# ==============================================================================
+# Fedora Desktop / Wayland Packages (Official `fedora` & `updates` repositories)
+# ==============================================================================
+# Format: one package per line; comments explain why each package is installed.
+# Grows incrementally across Blocks 6–8 (Hyprland & Wayland UI).
+
+# --- Block 6: Hyprland Portals & Desktop Integration --------------------------
+xdg-desktop-portal-gtk  # Native file dialogs & GTK/Flatpak portal backend (Obsidian, browsers)
