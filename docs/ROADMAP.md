@@ -62,9 +62,9 @@ Every block follows the exact same 4-step gate:
 - [x] **Block 2 — Modular Shell, Prompt & Modern CLI (`Zsh` + `Starship`)** *(completed 2026-12-22)*
   - Packages: `zsh`, `zsh-autosuggestions`, `zsh-syntax-highlighting`, `starship` (COPR), `fzf`, `zoxide`, `eza`, `bat`, `ripgrep`, `fd-find`, `btop`, `fastfetch`.
   - Deliverables: `.zshenv`, clean modular `.zshrc` (replacing Oh My Zsh), Tokyo Night `starship.toml`, `ADR-0003`.
-- [ ] **Block 3 — Modular Terminal Editor (`Neovim` in Lua)**
+- [x] **Block 3 — Modular Terminal Editor (`Neovim` in Lua)** *(completed 2026-12-22)*
   - Packages: `neovim`.
-  - Deliverables: Clean, line-commented Lua config with Tokyo Night, `ADR-0004`.
+  - Deliverables: Clean, line-commented modular Lua config (`options`, `keymaps`, `autocmds`, built-in `<Space>?` cheatsheet, `lazy.nvim` + 5 curated Tokyo Night plugins), `ADR-0004`.
 - [ ] **Block 4 — System Fixes & Core Applications**
   - Deliverables: WirePlumber Bluetooth hardware-volume fix (`80-bluez-volume.conf`), `Obsidian` (Flatpak), `Docker Engine` (`docker-ce` + `docker-compose-plugin`, no Docker Desktop), `ADR-0005`.
 - [ ] **Block 5 — Hyprland Core (Dual Session alongside GNOME)**
