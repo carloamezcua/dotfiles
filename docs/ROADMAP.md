@@ -35,7 +35,7 @@ These two real machines define the initial `desktop` and `laptop` profiles in `h
 - **Unified Visual Identity:** **Tokyo Night** color palette + **JetBrainsMono Nerd Font** across every layer.
 - **Public-Safe Policy:** Personal Git identity, machine profile, and module toggles live strictly in local `~/.config/chezmoi/chezmoi.toml` (outside Git).
 - **Documentation Language & Layers:** English throughout the repository, organized in 3 layers:
-  1. `README.md`, `docs/ROADMAP.md`, and `CHEATSHEET.md`
+  1. `README.md`, `docs/ROADMAP.md`, `docs/INSTALL.md`, `docs/QUIRKS.md`, and `CHEATSHEET.md`
   2. Numbered ADRs in `docs/decisions/`
   3. Inline section comments inside every config file.
 
@@ -65,8 +65,8 @@ Every block follows the exact same 4-step gate:
 - [x] **Block 3 — Modular Terminal Editor (`Neovim` in Lua)** *(completed 2026-12-22)*
   - Packages: `neovim`.
   - Deliverables: Clean, line-commented modular Lua config (`options`, `keymaps`, `autocmds`, built-in `<Space>?` cheatsheet, `lazy.nvim` + 5 curated Tokyo Night plugins), `ADR-0004`.
-- [ ] **Block 4 — System Fixes & Core Applications**
-  - Deliverables: WirePlumber Bluetooth hardware-volume fix (`80-bluez-volume.conf`), `Obsidian` (Flatpak), `Docker Engine` (`docker-ce` + `docker-compose-plugin`, no Docker Desktop), `ADR-0005`.
+- [ ] **Block 4 — Core Applications (`Obsidian` + `Docker Engine`)**
+  - Deliverables: `Obsidian` (unfiltered Flathub Flatpak + `packages/fedora/flatpak.txt`), `Docker Engine` (`docker-ce` + `docker-compose-plugin`, no Docker Desktop), `ADR-0005`. *(Optional OS/hardware workarounds such as the WirePlumber Bluetooth volume fix live separately in `docs/QUIRKS.md`.)*
 - [ ] **Block 5 — Hyprland Core (Dual Session alongside GNOME)**
   - Deliverables: Curated Hyprland COPR, minimal `hyprland.conf.tmpl` (`Super + arrows`, `Super + Enter` → Kitty, `Super + Q`, `es` layout, Tokyo Night, `desktop`/`laptop` overrides), `ADR-0006` (covering GTX 1050 Ti / `nouveau`).
 - [ ] **Block 6 — Minimalist Hyprland UI (`Waybar` + `Fuzzel` + `Mako`)**
