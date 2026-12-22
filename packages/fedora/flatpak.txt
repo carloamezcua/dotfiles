@@ -1,0 +1,12 @@
+# ==============================================================================
+# Fedora Flatpak Applications (Flathub — Unfiltered)
+# ==============================================================================
+# Format: one Flathub application ID per line.
+# Prerequisite on Fedora Workstation (which enables Flathub filtered by default):
+#   sudo flatpak remote-modify --enable --no-filter flathub
+#
+# Install all entries:
+#   grep -vE '^\s*(#|$)' packages/fedora/flatpak.txt | xargs flatpak install -y flathub
+
+# --- Block 4: Core Applications -----------------------------------------------
+md.obsidian.Obsidian  # Local-first Markdown knowledge base (see ADR-0005)

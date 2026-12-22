@@ -1,0 +1,19 @@
+# ==============================================================================
+# Fedora External Vendor Repositories (Non-COPR, Non-Official Fedora)
+# ==============================================================================
+# Every third-party vendor `.repo` added to `/etc/yum.repos.d/` is explicitly
+# recorded here along with the exact packages installed from it and its ADR.
+#
+# Format: <repo-url> : <packages>
+
+# --- Block 4: Container Runtime (Docker Engine, no Docker Desktop) ------------
+# Add repo:
+#   sudo dnf config-manager addrepo \
+#     --from-repofile=https://download.docker.com/linux/fedora/docker-ce.repo
+# Install:
+#   sudo dnf install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+# Post-install:
+#   sudo systemctl enable --now docker
+#   sudo usermod -aG docker "$USER"
+# See: docs/decisions/0005-obsidian-flatpak-and-docker-engine.md
+https://download.docker.com/linux/fedora/docker-ce.repo : docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
