@@ -1,0 +1,30 @@
+{{- /*
+  Machine-local chezmoi configuration template.
+  Rendered once by `chezmoi init` into `~/.config/chezmoi/chezmoi.toml` (outside Git).
+  Auto-detects chassis profile (desktop vs laptop) and Linux distribution ID.
+*/ -}}
+
+{{- $detectedProfile := "desktop" -}}
+{{- if or (stat "/sys/class/power_supply/BAT0") (stat "/sys/class/power_supply/BAT1") -}}
+  {{- $detectedProfile = "laptop" -}}
+{{- end -}}
+
+{{- $profile := promptStringOnce . "profile" "Machine profile (desktop/laptop)" $detectedProfile -}}
+{{- $gitName := promptStringOnce . "git.name" "Git user.name" -}}
+{{- $gitEmail := promptStringOnce . "git.email" "Git user.email" -}}
+{{- $enableHyprland := promptBoolOnce . "modules.hyprland" "Enable Hyprland dotfiles module" true -}}
+{{- $enableGnome := promptBoolOnce . "modules.gnome" "Enable GNOME dotfiles module" true -}}
+
+[data]
+    profile = {{ $profile | quote }}
+    distro = {{ index .chezmoi.osRelease "id" | default "unknown" | quote }}
+    keyboard_layout = "es"
+    theme = "tokyo-night"
+
+[data.git]
+    name = {{ $gitName | quote }}
+    email = {{ $gitEmail | quote }}
+
+[data.modules]
+    hyprland = {{ $enableHyprland }}
+    gnome = {{ $enableGnome }}

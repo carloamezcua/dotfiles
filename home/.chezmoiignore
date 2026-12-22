@@ -1,0 +1,13 @@
+# Conditionally ignore desktop/WM configurations when their module is disabled
+# in local ~/.config/chezmoi/chezmoi.toml.
+
+{{ if not .modules.hyprland }}
+.config/hypr/**
+.config/waybar/**
+.config/fuzzel/**
+.config/mako/**
+{{ end }}
+
+{{ if not .modules.gnome }}
+.config/gnome/**
+{{ end }}
