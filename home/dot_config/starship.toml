@@ -1,0 +1,83 @@
+# ==============================================================================
+# Starship Prompt Configuration (managed by chezmoi -> ~/.config/starship.toml)
+# ==============================================================================
+# Minimalist 2-line prompt unified with the Tokyo Night palette.
+# Language and container modules appear ONLY when relevant inside a project.
+# See: docs/decisions/0003-modular-zsh-starship-and-modern-cli.md
+
+"$schema" = 'https://starship.rs/config-schema.json'
+
+palette = "tokyo_night"
+add_newline = true
+
+format = """
+$directory\
+$git_branch\
+$git_status\
+$python\
+$nodejs\
+$rust\
+$golang\
+$docker_context\
+$cmd_duration
+$character"""
+
+[palettes.tokyo_night]
+blue    = "#7aa2f7"
+cyan    = "#7dcfff"
+purple  = "#bb9af7"
+green   = "#9ece6a"
+yellow  = "#e0af68"
+red     = "#f7768e"
+muted   = "#565f89"
+text    = "#c0caf5"
+
+[directory]
+style = "bold blue"
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " 󰌾"
+
+[git_branch]
+symbol = "󰘬 "
+style = "bold purple"
+format = "on [$symbol$branch]($style) "
+
+[git_status]
+style = "bold red"
+format = "([$all_status$ahead_behind]($style) )"
+
+[cmd_duration]
+min_time = 2_000
+style = "yellow"
+format = "took [$duration]($style) "
+
+[python]
+symbol = " "
+style = "yellow"
+format = "via [$symbol$version]($style) "
+
+[nodejs]
+symbol = " "
+style = "green"
+format = "via [$symbol$version]($style) "
+
+[rust]
+symbol = "󱘗 "
+style = "red"
+format = "via [$symbol$version]($style) "
+
+[golang]
+symbol = " "
+style = "cyan"
+format = "via [$symbol$version]($style) "
+
+[docker_context]
+symbol = " "
+style = "cyan"
+format = "via [$symbol$context]($style) "
+only_with_files = true
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
