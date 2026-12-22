@@ -23,7 +23,9 @@ dotfiles/
 ├── README.md             # Project overview and quickstart
 ├── CHEATSHEET.md         # Living quick reference for commands and keybindings
 ├── docs/
+│   ├── INSTALL.md        # Exact chronological installation & verification guide
 │   ├── ROADMAP.md        # Genesis plan, hardware baselines, and incremental build log
+│   ├── QUIRKS.md         # Optional OS, driver, and hardware workarounds
 │   └── decisions/        # Architecture Decision Records (ADRs)
 ├── packages/
 │   ├── README.md         # Package manifest conventions
@@ -58,5 +60,6 @@ dotfiles/
 - **[Step-by-Step Installation Guide](docs/INSTALL.md)** — Exact chronological commands to reproduce the full setup on a clean machine.
 - **[Genesis Plan & Build Roadmap](docs/ROADMAP.md)** — How this repository was started, target machine baselines, and block-by-block progress.
 - **[Architecture Decision Records](docs/decisions/)** — Detailed rationale behind every tool and trade-off.
+- **[System Quirks & Optional Workarounds](docs/QUIRKS.md)** — Conditional hardware/OS fixes (Bluetooth volume, GPU drivers) kept separate from core configs.
 - **[Cheatsheet](CHEATSHEET.md)** — Daily `chezmoi`, Git, shell, and Hyprland shortcuts.
 - **[Package Manifests](packages/README.md)** — Declarative software lists by distribution.
