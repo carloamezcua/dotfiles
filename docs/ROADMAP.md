@@ -57,7 +57,7 @@ Every block follows the exact same 4-step gate:
 - [x] **Block 0 — Foundation & Repository Architecture** *(completed 2026-12-22)*
   - Packages: `chezmoi`, `gh`
   - Deliverables: `.chezmoiroot`, `README.md`, `docs/ROADMAP.md`, `CHEATSHEET.md`, `packages/` layout, `home/.chezmoi.toml.tmpl`, `home/.chezmoiignore`, `home/dot_gitconfig.tmpl`, `ADR-0001`, GitHub remote setup.
-- [ ] **Block 1 — Typography & Terminal (`JetBrainsMono Nerd Font` + `Kitty`)**
+- [x] **Block 1 — Typography & Terminal (`JetBrainsMono Nerd Font` + `Kitty`)** *(completed 2026-12-22)*
   - Deliverables: Nerd Font install, Tokyo Night `kitty.conf` (`copy_on_select`, powerline tabs, cwd-preserving splits, scrollback 10000), `ADR-0002`.
 - [ ] **Block 2 — Modular Shell, Prompt & Modern CLI (`Zsh` + `Starship`)**
   - Packages: `zsh`, `zsh-autosuggestions`, `zsh-syntax-highlighting`, `starship` (COPR), `fzf`, `zoxide`, `eza`, `bat`, `ripgrep`, `fd-find`, `btop`, `fastfetch`.
