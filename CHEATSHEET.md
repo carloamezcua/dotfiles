@@ -234,4 +234,35 @@ Interactive check in **Kitty**: open `nvim ~/Proyectos/dotfiles/README.md` in on
 
 ---
 
-*(Hyprland, Waybar, Fuzzel, Mako, and Wayland session sections will be appended here as Blocks 6–8 are completed.)*
+## Hyprland (Tiling Wayland Window Manager)
+
+> **Dual-session safety:** GNOME stays untouched in GDM (bottom-right gear icon at login). Press **`Super + Shift + E`** anytime to exit Hyprland back to GDM.
+
+| Shortcut | Action |
+| :--- | :--- |
+| `Super + Enter` | Open **Kitty** terminal |
+| `Super + Q` | Close active window |
+| `Super + Arrows` | Move focus between tiled windows |
+| `Super + Shift + Arrows` | Move active window in direction |
+| `Super + 1` .. `9`, `0` | Switch to workspace `1`–`10` |
+| `Super + Shift + 1` .. `9`, `0` | Move active window to workspace `1`–`10` |
+| `Super + F` | Toggle fullscreen |
+| `Super + V` | Toggle floating mode |
+| `Super + J` | Toggle horizontal/vertical split orientation |
+| `Super + S` / `Super + Shift + S` | Toggle scratchpad / send active window to scratchpad |
+| `Super + T` | Toggle active theme live (`Tokyo Night` ↔ `EVA-01`) |
+| `Super + Left-Drag` / `Right-Drag` | Move / resize window with mouse |
+| `Super + Shift + E` | Exit Hyprland cleanly back to GDM login screen |
+
+**Quick verification test (Block 6 — Hyprland Core):**
+```bash
+hyprland --version | head -n 1
+ls /usr/share/wayland-sessions/
+Hyprland --verify-config -c ~/.config/hypr/hyprland.lua
+chezmoi diff
+```
+Expected: both `gnome.desktop` and `hyprland.desktop` exist, `Hyprland --verify-config` prints `config ok`, and `chezmoi diff` is empty. Then log out → pick **Hyprland** in GDM → test `Super + Enter`, `Super + Arrows`, `Super + T`, `Super + Q`, and `Super + Shift + E`.
+
+---
+
+*(Waybar, Fuzzel, Mako, and Wayland session sections will be appended here as Blocks 7–8 are completed.)*
