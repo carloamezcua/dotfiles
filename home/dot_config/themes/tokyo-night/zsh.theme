@@ -1,0 +1,7 @@
+# ==============================================================================
+# Theme: Tokyo Night — Zsh & fzf Colors
+# ==============================================================================
+# Sourced by ~/.zshrc via ~/.local/state/theme/zsh.theme
+
+export FZF_DEFAULT_OPTS="--color=bg+:#283457,bg:#1a1b26,spinner:#7dcfff,hl:#7aa2f7,fg:#c0caf5,header:#7aa2f7,info:#bb9af7,pointer:#7dcfff,marker:#9ece6a,fg+:#c0caf5,prompt:#7aa2f7,hl+:#7dcfff"
+export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#565f89"

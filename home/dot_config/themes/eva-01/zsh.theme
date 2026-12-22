@@ -1,0 +1,7 @@
+# ==============================================================================
+# Theme: EVA-01 (Soft Dark) — Zsh & fzf Colors
+# ==============================================================================
+# Sourced by ~/.zshrc via ~/.local/state/theme/zsh.theme
+
+export FZF_DEFAULT_OPTS="--color=bg+:#32294c,bg:#171522,spinner:#6bd6e0,hl:#86e06c,fg:#ded9f2,header:#a782f5,info:#f59e56,pointer:#86e06c,marker:#86e06c,fg+:#ded9f2,prompt:#a782f5,hl+:#86e06c"
+export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#6d648c"
