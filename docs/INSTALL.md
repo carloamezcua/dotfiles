@@ -131,7 +131,41 @@ Updated incrementally as each block in [`docs/ROADMAP.md`](ROADMAP.md) is comple
 
 ---
 
-*(Steps for Blocks 4–7 — System Fixes/Obsidian/Docker and Hyprland — will be appended here in exact order as each block is verified.)*
+## Step 5 — Core Applications (`Obsidian` + `Docker Engine`) *(Block 4)*
+
+1. Enable full (unfiltered) Flathub and install **Obsidian**:
+   ```bash
+   sudo flatpak remote-modify --enable --no-filter flathub
+   flatpak install -y flathub md.obsidian.Obsidian
+   ```
+2. Add Docker's official Fedora repository and install native **Docker Engine** (no Docker Desktop):
+   ```bash
+   sudo dnf config-manager addrepo \
+     --from-repofile=https://download.docker.com/linux/fedora/docker-ce.repo
+   sudo dnf install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+   ```
+3. Enable the Docker daemon and add your user to the `docker` group:
+   ```bash
+   sudo systemctl enable --now docker
+   sudo usermod -aG docker "$USER"
+   ```
+4. **Verify:**
+   ```bash
+   flatpak list --app | grep -i obsidian
+   docker --version && docker compose version
+   systemctl is-active docker && systemctl is-enabled docker
+   getent group docker
+   ```
+   To test Docker without `sudo` before logging out and back in, open a subshell with the new group:
+   ```bash
+   newgrp docker
+   docker run --rm hello-world
+   ```
+   Launch **Obsidian** from the application launcher (or `flatpak run md.obsidian.Obsidian`) and confirm it opens cleanly under Wayland.
+
+---
+
+*(Steps for Blocks 5–7 — Hyprland Core, Waybar/Fuzzel/Mako, and Wayland Session Essentials — will be appended here in exact order as each block is verified.)*
 
 ---
 
