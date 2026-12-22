@@ -1,0 +1,33 @@
+# ==============================================================================
+# Git Configuration (managed by chezmoi)
+# ==============================================================================
+# Personal identity values are injected from local ~/.config/chezmoi/chezmoi.toml
+# so this public repository never contains personal data or credentials.
+# See: docs/decisions/0001-chezmoi-and-repo-architecture.md
+
+[user]
+	name = {{ .git.name }}
+	email = {{ .git.email }}
+
+[init]
+	# Default branch name for all newly initialized repositories.
+	defaultBranch = main
+
+[core]
+	# -F: exit immediately if output fits on one screen
+	# -R: preserve ANSI color codes
+	# -X: leave output on screen after quitting less
+	pager = less -FRX
+
+[pull]
+	# Explicit merge strategy avoids Git's ambiguous pull warning.
+	rebase = false
+
+[credential "https://github.com"]
+	# Clear any prior helper and delegate GitHub HTTPS auth to `gh`.
+	helper =
+	helper = !/usr/bin/gh auth git-credential
+
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential
