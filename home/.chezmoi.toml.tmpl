@@ -12,7 +12,6 @@
 {{- $profile := promptStringOnce . "profile" "Machine profile (desktop/laptop)" $detectedProfile -}}
 {{- $gitName := promptStringOnce . "git.name" "Git user.name" -}}
 {{- $gitEmail := promptStringOnce . "git.email" "Git user.email" -}}
-{{- $enableHyprland := promptBoolOnce . "modules.hyprland" "Enable Hyprland dotfiles module" true -}}
 {{- $enableGnome := promptBoolOnce . "modules.gnome" "Enable GNOME dotfiles module" true -}}
 
 [data]
@@ -26,5 +25,4 @@
     email = {{ $gitEmail | quote }}
 
 [data.modules]
-    hyprland = {{ $enableHyprland }}
     gnome = {{ $enableGnome }}

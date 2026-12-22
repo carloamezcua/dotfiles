@@ -8,10 +8,9 @@ Every package installed as part of this environment is recorded here by distribu
 packages/
 ├── fedora/
 │   ├── core.txt      # Official Fedora DNF packages (CLI, shell, editor, utilities)
-│   ├── desktop.txt   # Official Fedora DNF packages for Hyprland / Wayland UI (added in Blocks 5–7)
 │   ├── copr.txt      # Curated COPR repositories and the packages installed from each
 │   ├── external.txt  # Audited vendor `.repo` sources (e.g. Docker Engine)
-│   └── flatpak.txt   # Flathub application IDs (added in Block 4)
+│   └── flatpak.txt   # Flathub application IDs (Block 4)
 └── arch/
     └── README.md     # Extension contract for future Arch Linux support
 ```

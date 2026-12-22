@@ -3,12 +3,11 @@
 # Live Multi-Theme Switcher (managed by chezmoi -> ~/.local/bin/theme-switch)
 # ==============================================================================
 # Switches the active color theme cleanly across Kitty, Starship, Zsh (`fzf` +
-# autosuggestions), Neovim, and future Hyprland/Waybar/Fuzzel/Mako layers
-# WITHOUT mutating chezmoi-managed config files (zero `chezmoi diff` drift).
+# autosuggestions), and Neovim WITHOUT mutating chezmoi-managed config files
+# (zero `chezmoi diff` drift).
 #
 # Usage:
 #   theme-switch              # Interactive picker (fzf in terminal)
-#   theme-switch --gui        # Interactive picker via fuzzel (Hyprland)
 #   theme-switch <name>       # Switch directly (e.g. `theme-switch eva-01`)
 #   theme-switch --toggle     # Cycle to the next available theme
 #   theme-switch --list       # List available themes
@@ -73,27 +72,15 @@ apply_theme() {
   # Neovim reloads its colorscheme via our SIGUSR1 handler in lua/config/theme.lua.
   pkill -USR1 -x nvim 2>/dev/null || true
 
-  # Future Hyprland / Wayland UI hooks (Blocks 6-8; no-op when not running).
-  if command -v hyprctl >/dev/null 2>&1 && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
-    hyprctl reload >/dev/null 2>&1 || true
-  fi
-  pkill -SIGUSR2 -x waybar 2>/dev/null || true
-  if command -v makoctl >/dev/null 2>&1 && pgrep -x mako >/dev/null 2>&1; then
-    makoctl reload >/dev/null 2>&1 || true
-  fi
-
   printf 'Active theme switched to: %s\n' "$theme"
 }
 
 pick_interactive() {
-  local mode="${1:-cli}"
   local active
   active="$(current_theme)"
 
   local selection=""
-  if [[ "$mode" == "gui" ]] && command -v fuzzel >/dev/null 2>&1; then
-    selection="$(list_themes | fuzzel --dmenu --prompt "Theme ($active)> ")" || exit 0
-  elif command -v fzf >/dev/null 2>&1; then
+  if command -v fzf >/dev/null 2>&1; then
     selection="$(list_themes | fzf --height=40% --reverse --border --prompt="Theme ($active)> ")" || exit 0
   else
     echo "Available themes (active: $active):"
@@ -127,10 +114,7 @@ toggle_theme() {
 
 case "${1:-}" in
   "")
-    pick_interactive "cli"
-    ;;
-  --gui)
-    pick_interactive "gui"
+    pick_interactive
     ;;
   --toggle|-t)
     toggle_theme
