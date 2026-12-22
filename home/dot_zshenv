@@ -19,6 +19,8 @@ path=(
     "$HOME/bin"
     $path
 )
+# Include opencode CLI if installed on this machine.
+[[ -d "$HOME/.opencode/bin" ]] && path=("$HOME/.opencode/bin" $path)
 export PATH
 
 # --- Default Editor & Pager ---------------------------------------------------

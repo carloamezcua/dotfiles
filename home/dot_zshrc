@@ -86,27 +86,31 @@ if command -v starship >/dev/null 2>&1; then
 fi
 
 # --- Native Distro Plugins (Fedora & Arch paths supported automatically) ------
-# 1. zsh-autosuggestions
-for _plugin in \
-    /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
-    /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh; do
-    if [[ -r "$_plugin" ]]; then
-        ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#565f89"
-        source "$_plugin"
-        break
-    fi
-done
+# Warp Terminal has its own input editor with built-in autosuggestions and
+# syntax highlighting; skip Zsh line-editor plugins there to avoid conflicts.
+if [[ "$TERM_PROGRAM" != "WarpTerminal" ]]; then
+    # 1. zsh-autosuggestions
+    for _plugin in \
+        /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+        /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh; do
+        if [[ -r "$_plugin" ]]; then
+            ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#565f89"
+            source "$_plugin"
+            break
+        fi
+    done
 
-# 2. zsh-syntax-highlighting (MUST be sourced last)
-for _plugin in \
-    /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
-    /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
-    if [[ -r "$_plugin" ]]; then
-        source "$_plugin"
-        break
-    fi
-done
-unset _plugin
+    # 2. zsh-syntax-highlighting (MUST be sourced last)
+    for _plugin in \
+        /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+        /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+        if [[ -r "$_plugin" ]]; then
+            source "$_plugin"
+            break
+        fi
+    done
+    unset _plugin
+fi
 
 # Apply the currently active theme immediately on shell startup.
 _sync_shell_theme
