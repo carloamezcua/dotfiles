@@ -90,6 +90,11 @@ apply_theme() {
     fi
   fi
 
+  # VS Code & Antigravity IDE: sync integrated terminal prefs & active palette.
+  if [[ -x "$HOME/.local/bin/ide-sync" ]]; then
+    "$HOME/.local/bin/ide-sync" 2>/dev/null || true
+  fi
+
   printf 'Active theme switched to: %s\n' "$theme"
 }
 

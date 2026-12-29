@@ -81,8 +81,11 @@ function M.apply()
   local active = read_active_theme()
   vim.g.dotfiles_theme = active
 
+  local style = (active == "tokyo-night-day") and "day" or "night"
+  local scheme = "tokyonight-" .. style
+
   local opts = {
-    style = "night",
+    style = style,
     transparent = true,
     terminal_colors = true,
     styles = {
@@ -98,12 +101,12 @@ function M.apply()
   end
 
   require("tokyonight").setup(opts)
-  vim.cmd.colorscheme("tokyonight-night")
+  vim.cmd.colorscheme(scheme)
 
   -- Re-apply lualine if already loaded so its colors reflect the live switch.
   if package.loaded["lualine"] then
     package.loaded["lualine.themes.tokyonight"] = nil
-    package.loaded["lualine.themes.tokyonight-night"] = nil
+    package.loaded["lualine.themes." .. scheme] = nil
     local lualine = require("lualine")
     lualine.setup(lualine.get_config())
   end

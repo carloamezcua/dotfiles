@@ -42,6 +42,16 @@ red     = "#f26b7a"
 muted   = "#6d648c"
 text    = "#ded9f2"
 
+[palettes.tokyo_night_day]
+blue    = "#2e7de9"
+cyan    = "#007197"
+purple  = "#9854f1"
+green   = "#587539"
+yellow  = "#8c6c3e"
+red     = "#f52a65"
+muted   = "#848cb5"
+text    = "#3760bf"
+
 [directory]
 style = "bold blue"
 truncation_length = 3

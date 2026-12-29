@@ -27,6 +27,20 @@ gsettings set org.gnome.desktop.interface clock-show-date true
 # --- Keyboard Layout ----------------------------------------------------------
 gsettings set org.gnome.desktop.input-sources sources "[('xkb', '{{ .keyboard_layout }}')]"
 
+# --- Global Theme Toggle Shortcut (Super+Shift+T) -----------------------------
+THEME_KB_PATH="/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/dotfiles-theme-toggle/"
+CURRENT_KBS="$(gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings)"
+if [[ "$CURRENT_KBS" != *"$THEME_KB_PATH"* ]]; then
+  if [[ "$CURRENT_KBS" == "@as []" || "$CURRENT_KBS" == "[]" ]]; then
+    gsettings set org.gnome.settings-daemon.plugins.media-keys custom-keybindings "['$THEME_KB_PATH']"
+  else
+    gsettings set org.gnome.settings-daemon.plugins.media-keys custom-keybindings "${CURRENT_KBS%]}, '$THEME_KB_PATH']"
+  fi
+fi
+gsettings set "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:${THEME_KB_PATH}" name 'Toggle Theme'
+gsettings set "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:${THEME_KB_PATH}" command "$HOME/.local/bin/theme-switch --toggle"
+gsettings set "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:${THEME_KB_PATH}" binding '<Super><Shift>t'
+
 {{- if eq .profile "laptop" }}
 
 # --- Laptop Ergonomics --------------------------------------------------------

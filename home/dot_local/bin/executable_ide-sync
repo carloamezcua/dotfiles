@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Sync Kitty-aligned terminal preferences & active theme (UI + terminal) into
+VS Code and Antigravity IDE without overwriting unrelated IDE settings.
+
+Managed by chezmoi -> ~/.local/bin/ide-sync
+Called automatically by `theme-switch`.
+"""
+
+import json
+import os
+import re
+from pathlib import Path
+
+HOME = Path.home()
+CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config"))
+STATE_DIR = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local" / "state")) / "theme"
+THEME_FILE = STATE_DIR / "vscode.json"
+
+TARGETS = [
+    CONFIG_HOME / "Code" / "User" / "settings.json",
+    CONFIG_HOME / "Antigravity IDE" / "User" / "settings.json",
+]
+
+# Core integrated-terminal settings mirroring home/dot_config/kitty/kitty.conf.tmpl
+BASE_SETTINGS = {
+    "terminal.integrated.defaultProfile.linux": "zsh",
+    "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font', 'JetBrainsMono Nerd Font Mono', monospace",
+    "terminal.integrated.fontLigatures.enabled": True,
+    "terminal.integrated.cursorStyle": "line",
+    "terminal.integrated.cursorWidth": 2,
+    "terminal.integrated.scrollback": 10000,
+    "terminal.integrated.copyOnSelection": True,
+    "terminal.integrated.rightClickBehavior": "paste",
+    "terminal.external.linuxExec": "kitty",
+}
+
+
+def strip_jsonc(text: str) -> str:
+    """Remove // and /* */ comments and trailing commas outside string literals."""
+    pattern = re.compile(
+        r'("(?:\\.|[^"\\])*")|(//[^\n]*|/\*[\s\S]*?\*/)',
+    )
+    cleaned = pattern.sub(lambda m: m.group(1) if m.group(1) is not None else "", text)
+    return re.sub(r",(\s*[}\]])", r"\1", cleaned)
+
+
+def sync_target(path: Path, theme: dict) -> bool:
+    if not path.parent.is_dir():
+        return False
+
+    data = {}
+    if path.is_file():
+        raw = path.read_text(encoding="utf-8")
+        if raw.strip():
+            data = json.loads(strip_jsonc(raw))
+
+    if not isinstance(data, dict):
+        return False
+
+    updated = dict(data)
+    updated.update(BASE_SETTINGS)
+
+    if theme.get("colorTheme"):
+        updated["workbench.colorTheme"] = theme["colorTheme"]
+
+    palette = theme.get("colorCustomizations")
+    if isinstance(palette, dict) and palette:
+        custom = data.get("workbench.colorCustomizations")
+        custom = dict(custom) if isinstance(custom, dict) else {}
+        custom.update(palette)
+        updated["workbench.colorCustomizations"] = custom
+
+    if updated == data:
+        return False
+
+    path.write_text(json.dumps(updated, indent=4, ensure_ascii=False) + "\n", encoding="utf-8")
+    return True
+
+
+def main() -> int:
+    theme = {}
+    if THEME_FILE.is_file():
+        theme = json.loads(THEME_FILE.read_text(encoding="utf-8"))
+
+    for target in TARGETS:
+        if sync_target(target, theme):
+            print(f"Synced IDE settings: {target}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
