@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# GNOME & GDM User Avatar Manager (managed by chezmoi -> ~/.local/bin/avatar-apply)
+# ==============================================================================
+# Updates the user's profile picture across GNOME Settings, the Shell top menu,
+# and the GDM login screen WITHOUT requiring `sudo`, via AccountsService D-Bus.
+# Also refreshes `~/.face` as a fallback for non-AccountsService tools.
+#
+# Usage:
+#   avatar-apply                     # Apply default avatar (~/.local/share/avatars/tetsuo.jpg)
+#   avatar-apply /path/to/image.jpg  # Apply a custom image
+
+set -euo pipefail
+
+DEFAULT_AVATAR="${XDG_DATA_HOME:-$HOME/.local/share}/avatars/tetsuo.jpg"
+IMAGE_PATH="${1:-$DEFAULT_AVATAR}"
+
+if [[ ! -f "$IMAGE_PATH" ]]; then
+  echo "avatar-apply: image not found at '$IMAGE_PATH'; skipping." >&2
+  exit 0
+fi
+
+ABS_PATH="$(realpath "$IMAGE_PATH")"
+
+# 1. Update ~/.face fallback (readable by display managers and legacy tools)
+cp -f "$ABS_PATH" "$HOME/.face"
+chmod 644 "$HOME/.face"
+
+# 2. Update AccountsService via system D-Bus (handles /var/lib/AccountsService/icons/$USER
+#    and SELinux context automatically without needing root).
+if command -v gdbus >/dev/null 2>&1; then
+  USER_OBJ="/org/freedesktop/Accounts/User$(id -u)"
+  if gdbus call --system \
+    --dest org.freedesktop.Accounts \
+    --object-path "$USER_OBJ" \
+    --method org.freedesktop.Accounts.User.SetIconFile \
+    "$ABS_PATH" >/dev/null 2>&1; then
+    printf 'Profile avatar updated via AccountsService: %s\n' "$(basename "$ABS_PATH")"
+    exit 0
+  else
+    echo "avatar-apply: AccountsService D-Bus unavailable; updated ~/.face only." >&2
+    exit 0
+  fi
+fi
+
+printf 'Profile avatar copied to ~/.face: %s\n' "$(basename "$ABS_PATH")"
