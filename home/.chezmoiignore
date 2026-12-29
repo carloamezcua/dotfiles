@@ -3,4 +3,9 @@
 
 {{ if not .modules.gnome }}
 .config/gnome/**
+.config/systemd/user/gnome-wallpaper-watcher.service
+.local/bin/avatar-apply
+.local/bin/wallpaper-apply
+.local/share/avatars/**
+.local/share/backgrounds/**
 {{ end }}

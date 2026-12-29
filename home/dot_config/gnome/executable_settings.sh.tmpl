@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Declarative GNOME Workstation Settings (managed by chezmoi)
+# ==============================================================================
+# Profile: {{ .profile }} | Keyboard layout: {{ .keyboard_layout }}
+# Idempotent: safe to re-run anytime via `chezmoi apply` or directly.
+# Accent color and wallpaper are managed dynamically by `theme-switch`.
+
+set -euo pipefail
+
+if ! command -v gsettings >/dev/null 2>&1; then
+  exit 0
+fi
+
+# Skip cleanly in headless / non-graphical environments without session D-Bus
+if ! gsettings get org.gnome.desktop.interface clock-format >/dev/null 2>&1; then
+  echo "gnome/settings.sh: GNOME session D-Bus unavailable; skipping gsettings." >&2
+  exit 0
+fi
+
+# --- Interface & Typography ---------------------------------------------------
+gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 11'
+gsettings set org.gnome.desktop.interface clock-format '24h'
+gsettings set org.gnome.desktop.interface clock-show-date true
+
+# --- Keyboard Layout ----------------------------------------------------------
+gsettings set org.gnome.desktop.input-sources sources "[('xkb', '{{ .keyboard_layout }}')]"
+
+{{- if eq .profile "laptop" }}
+
+# --- Laptop Ergonomics --------------------------------------------------------
+gsettings set org.gnome.desktop.interface show-battery-percentage true
+gsettings set org.gnome.desktop.peripherals.touchpad tap-to-click true
+gsettings set org.gnome.desktop.peripherals.touchpad natural-scroll true
+{{- end }}

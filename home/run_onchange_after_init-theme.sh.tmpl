@@ -6,8 +6,10 @@
 # machine default (`{{ .theme }}`) on a fresh installation.
 #
 # Re-run triggers (chezmoi `run_onchange_`):
-# starship hash: {{ include "dot_config/starship.toml" | sha256sum }}
-# switcher hash: {{ include "dot_local/bin/executable_theme-switch" | sha256sum }}
+# starship hash:     {{ include "dot_config/starship.toml" | sha256sum }}
+# switcher hash:     {{ include "dot_local/bin/executable_theme-switch" | sha256sum }}
+# tokyo-night gnome: {{ include "dot_config/themes/tokyo-night/gnome.conf" | sha256sum }}
+# eva-01 gnome:      {{ include "dot_config/themes/eva-01/gnome.conf" | sha256sum }}
 
 set -euo pipefail
 

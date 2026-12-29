@@ -36,8 +36,11 @@ alias cz='chezmoi'
 alias czs='chezmoi status'
 alias czd='chezmoi diff'
 alias cza='chezmoi apply --verbose'
+alias czu='chezmoi update --verbose'
 alias cze='chezmoi edit'
 alias czcd='chezmoi cd'
 
-# --- Live Theme Switcher ------------------------------------------------------
+# --- Live Theme & Wallpaper Switcher ------------------------------------------
 alias theme='theme-switch'
+alias wp='wallpaper-apply --from-theme'
+alias dotfiles-sync='$HOME/.local/share/chezmoi/scripts/bootstrap-fedora.sh'

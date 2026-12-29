@@ -3,13 +3,14 @@
 # Live Multi-Theme Switcher (managed by chezmoi -> ~/.local/bin/theme-switch)
 # ==============================================================================
 # Switches the active color theme cleanly across Kitty, Starship, Zsh (`fzf` +
-# autosuggestions), and Neovim WITHOUT mutating chezmoi-managed config files
-# (zero `chezmoi diff` drift).
+# autosuggestions), Neovim, and GNOME (accent color + multi-monitor wallpapers)
+# WITHOUT mutating chezmoi-managed config files (zero `chezmoi diff` drift).
 #
 # Usage:
 #   theme-switch              # Interactive picker (fzf in terminal)
 #   theme-switch <name>       # Switch directly (e.g. `theme-switch eva-01`)
 #   theme-switch --toggle     # Cycle to the next available theme
+#   theme-switch --refresh    # Re-apply the currently active theme (incl. wallpaper)
 #   theme-switch --list       # List available themes
 #   theme-switch --current    # Print the currently active theme name
 
@@ -72,6 +73,23 @@ apply_theme() {
   # Neovim reloads its colorscheme via our SIGUSR1 handler in lua/config/theme.lua.
   pkill -USR1 -x nvim 2>/dev/null || true
 
+  # GNOME desktop: apply color-scheme, accent-color, and single/multi-monitor wallpaper.
+  if [[ -f "$STATE_DIR/gnome.conf" ]] && command -v gsettings >/dev/null 2>&1; then
+    (
+      # shellcheck disable=SC1091
+      source "$STATE_DIR/gnome.conf"
+      if [[ -n "${GNOME_COLOR_SCHEME:-}" ]]; then
+        gsettings set org.gnome.desktop.interface color-scheme "$GNOME_COLOR_SCHEME" 2>/dev/null || true
+      fi
+      if [[ -n "${GNOME_ACCENT_COLOR:-}" ]]; then
+        gsettings set org.gnome.desktop.interface accent-color "$GNOME_ACCENT_COLOR" 2>/dev/null || true
+      fi
+    )
+    if [[ -x "$HOME/.local/bin/wallpaper-apply" ]]; then
+      "$HOME/.local/bin/wallpaper-apply" --from-theme --quiet 2>/dev/null || true
+    fi
+  fi
+
   printf 'Active theme switched to: %s\n' "$theme"
 }
 
@@ -119,6 +137,9 @@ case "${1:-}" in
   --toggle|-t)
     toggle_theme
     ;;
+  --refresh|-r)
+    apply_theme "$(current_theme)"
+    ;;
   --list|-l)
     list_themes
     ;;
@@ -126,7 +147,7 @@ case "${1:-}" in
     current_theme
     ;;
   --help|-h)
-    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
     ;;
   *)
     apply_theme "$1"
