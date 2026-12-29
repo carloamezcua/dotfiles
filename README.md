@@ -38,21 +38,17 @@ dotfiles/
     └── dot_gitconfig.tmpl
 ```
 
-## Quickstart (Fresh Machine)
+## Quickstart (Fresh Machine — One Command)
 
-1. Install `git`, `chezmoi`, and `gh` using your distribution's package manager (on Fedora: `sudo dnf install -y git chezmoi gh`).
-2. Initialize and preview before applying anything:
+1. Install `git`, `chezmoi`, and `gh`, initialize, and run the idempotent Fedora bootstrap (installs all packages from `packages/fedora/`, fonts, dotfiles, GNOME settings/avatar/multi-monitor wallpapers, `zsh`, and Neovim plugins):
    ```bash
-   chezmoi init carloamezcua
-   chezmoi diff
+   sudo dnf install -y git chezmoi gh
+   chezmoi init carloamezcua && ~/.local/share/chezmoi/scripts/bootstrap-fedora.sh
    ```
-3. Apply the configuration once the diff looks right:
+   *(If this repository is private, run `gh auth login` right before `chezmoi init`.)*
+2. Daily sync (apply any new config, wallpaper, avatar, or GNOME change in one command):
    ```bash
-   chezmoi apply --verbose
-   ```
-4. Authenticate GitHub CLI:
-   ```bash
-   gh auth login
+   chezmoi update --verbose
    ```
 
 ## Documentation Index

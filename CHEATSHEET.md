@@ -117,7 +117,8 @@ Interactive checks in **Kitty**: confirm Tokyo Night colors, Nerd Font icons and
 | `rg <pattern>` / `fd <name>` | Fast recursive content search (`ripgrep`) / file search (`fd-find`) |
 | `btop` / `fastfetch` | Interactive system monitor / quick system summary |
 | `gs` / `gd` / `gl` | Short Git aliases (`status -sb`, `diff`, `log --oneline --graph`) |
-| `czs` / `czd` / `cza` / `czcd` | Short `chezmoi` aliases (`status`, `diff`, `apply --verbose`, `cd`) |
+| `czs` / `czd` / `cza` / `czu` / `czcd` | Short `chezmoi` aliases (`status`, `diff`, `apply`, `update`, `cd`) |
+| `dotfiles-sync` | Run full idempotent Fedora sync (packages + fonts + `chezmoi` + GNOME) |
 
 **Quick verification test (Block 2 — Zsh, Starship & Modern CLI):**
 ```bash
@@ -220,14 +221,19 @@ Expected: Obsidian listed in Flatpak, Docker daemon `active`, your user listed i
 | `theme eva-01` | Switch live to soft-dark **Neon Genesis Evangelion Unit-01** palette |
 | `theme tokyo-night` | Switch live back to **Tokyo Night (Night)** palette |
 | `theme --toggle` (`-t`) | Toggle to the next available theme in one shot |
+| `theme --refresh` (`-r`) | Re-apply the active theme (including GNOME accent & multi-monitor wallpaper) |
 | `theme --list` / `theme --current` | List installed themes / Show currently active theme |
+| `wp` (`wallpaper-apply --from-theme`) | Manually reapply single/multi-monitor wallpapers for the active theme |
+| `avatar-apply [path]` | Apply profile avatar to GNOME & GDM via AccountsService (no `sudo`) |
+| `systemctl --user status gnome-wallpaper-watcher` | Inspect the background monitor-hotplug wallpaper watcher |
 | `:ThemeReload` *(inside Neovim)* | Manually reload the active theme (open Neovim windows also hot-reload via `SIGUSR1`) |
 
-**Quick verification test (Block 5 — Live Theme Engine):**
+**Quick verification test (Block 5 & 6 — Live Theme Engine & GNOME Automation):**
 ```bash
 theme --list
-theme eva-01 && grep '^palette =' ~/.local/state/theme/starship.toml
+theme eva-01 && grep '^palette =' ~/.local/state/theme/starship.toml && gsettings get org.gnome.desktop.interface accent-color
 nvim --headless "+lua assert(vim.g.dotfiles_theme == 'eva-01'); print('OK: ' .. vim.g.dotfiles_theme)" +qa
+systemctl --user is-active gnome-wallpaper-watcher.service
 theme --toggle && chezmoi diff
 ```
-Interactive check in **Kitty**: open `nvim ~/Proyectos/dotfiles/README.md` in one pane (`Ctrl+Shift+S` to split), then run `theme eva-01` in the other pane — both Kitty, the next Starship prompt, `Ctrl+R` (`fzf`), and the already-open Neovim window switch live immediately with zero `chezmoi diff`.
+Interactive check in **Kitty**: open `nvim ~/Proyectos/dotfiles/README.md` in one pane (`Ctrl+Shift+S` to split), then run `theme eva-01` in the other pane — Kitty, Starship, `Ctrl+R` (`fzf`), open Neovim windows, GNOME `accent-color`, and your single/dual-monitor wallpapers all switch live immediately with zero `chezmoi diff`.

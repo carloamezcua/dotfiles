@@ -13,6 +13,35 @@ Updated incrementally as each block in [`docs/ROADMAP.md`](ROADMAP.md) is comple
 
 ---
 
+## Express One-Command Bootstrap (Recommended)
+
+Once the repo is cloned (or directly on a fresh machine), one idempotent script reads all manifests under `packages/fedora/`, installs fonts, applies `chezmoi` (including GNOME settings, avatar, and multi-monitor wallpapers), sets `zsh`, and syncs Neovim plugins:
+
+```bash
+# Public repo (fresh machine):
+sudo dnf install -y git chezmoi gh
+chezmoi init carloamezcua && ~/.local/share/chezmoi/scripts/bootstrap-fedora.sh
+```
+
+```bash
+# If the repository is set to Private (authenticate GitHub CLI first):
+sudo dnf install -y git chezmoi gh
+gh auth login
+chezmoi init carloamezcua && ~/.local/share/chezmoi/scripts/bootstrap-fedora.sh
+```
+
+Daily sync on an already-configured machine (pulls changes & runs all `chezmoi` + GNOME hooks automatically):
+
+```bash
+chezmoi update --verbose
+# Or full sync including any newly added Fedora packages:
+~/.local/share/chezmoi/scripts/bootstrap-fedora.sh
+```
+
+> Everything below documents the exact granular steps automated by `scripts/bootstrap-fedora.sh` so there are zero black boxes.
+
+---
+
 ## Step 1 — Foundation (`chezmoi` + `gh`) *(Block 0)*
 
 1. Install `chezmoi` and the GitHub CLI:
@@ -184,6 +213,31 @@ No extra packages are required — this block uses `chezmoi`, Bash, `fzf`, Kitty
    chezmoi diff
    ```
    Interactive check in **Kitty**: open `nvim ~/Proyectos/dotfiles/README.md` in one Kitty split, and run `theme eva-01` (or `theme` for the interactive `fzf` picker) in a second split — confirm Kitty, Starship, `fzf` (`Ctrl+R`), and the open Neovim window all switch colors live in under a second with empty `chezmoi diff`.
+
+---
+
+## Step 7 — GNOME Automation, Multi-Monitor Wallpapers & Profile Avatar *(Block 6)*
+
+1. Ensure `python3-pillow` is installed (used for multi-monitor spanned wallpaper compositing):
+   ```bash
+   sudo dnf install -y python3-pillow
+   ```
+2. Apply dotfiles — `chezmoi` automatically triggers `run_onchange_after_apply-gnome.sh` to apply GNOME `gsettings`, update the profile avatar via AccountsService D-Bus, enable `gnome-wallpaper-watcher.service`, and sync active theme wallpapers + accent color:
+   ```bash
+   chezmoi diff
+   chezmoi apply --verbose
+   ```
+3. **Verify:**
+   ```bash
+   gsettings get org.gnome.desktop.interface color-scheme
+   gsettings get org.gnome.desktop.interface accent-color
+   gsettings get org.gnome.desktop.background picture-options
+   gsettings get org.gnome.desktop.background picture-uri-dark
+   systemctl --user is-active gnome-wallpaper-watcher.service
+   theme eva-01 && gsettings get org.gnome.desktop.interface accent-color
+   theme tokyo-night && chezmoi diff
+   ```
+   Expected: dark color scheme, `accent-color` switching between `'purple'` (`eva-01`) and `'blue'` (`tokyo-night`), `picture-options` set to `'zoom'` (1 monitor) or `'spanned'` (2+ monitors with distinct images per display), `gnome-wallpaper-watcher.service` `active`, Tetsuo avatar visible in GNOME Settings / GDM, and empty `chezmoi diff`.
 
 ---
 

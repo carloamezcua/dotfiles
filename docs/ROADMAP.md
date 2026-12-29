@@ -70,5 +70,8 @@ Every block follows the exact same 4-step gate:
 - [x] **Block 5 — Live Multi-Theme Engine (`Tokyo Night` ↔ `EVA-01`)** *(completed 2026-12-22)*
   - Packages: *(none — zero external dependencies)*
   - Deliverables: Theme catalog (`home/dot_config/themes/{tokyo-night,eva-01}/`), `~/.local/bin/theme-switch` (`theme` alias) with zero `chezmoi` drift via `~/.local/state/theme/`, live hot-reload for Kitty, Starship, Zsh (`fzf`), and Neovim (`SIGUSR1` + `:ThemeReload`), `ADR-0006`.
+- [x] **Block 6 — GNOME Automation, Multi-Monitor Wallpapers, Avatar & One-Command Bootstrap** *(completed 2026-12-29)*
+  - Packages: `python3-pillow` (added to `packages/fedora/core.txt`).
+  - Deliverables: `wallpaper-apply` (native Mutter D-Bus multi-monitor compositor + `--watch` hotplug systemd unit), `avatar-apply` (rootless AccountsService D-Bus + `~/.face`), `gnome.conf` per theme (live accent color + wallpaper sync in `theme-switch`), declarative `gnome/settings.sh.tmpl` + `run_onchange_after_apply-gnome.sh.tmpl`, one-command `scripts/bootstrap-fedora.sh`, `ADR-0007`.
 
 > **Scope Note (2026-12-22):** A standalone Hyprland/Wayland WM stack was evaluated and intentionally removed to avoid unnecessary maintenance overhead; this repository intentionally stays focused on **Fedora Workstation (GNOME)** + the terminal/editor/theme stack above.
