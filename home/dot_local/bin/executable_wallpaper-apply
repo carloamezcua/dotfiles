@@ -1,0 +1,363 @@
+#!/usr/bin/env python3
+"""
+Multi-Monitor GNOME Wayland Wallpaper Manager
+(managed by chezmoi -> ~/.local/bin/wallpaper-apply)
+
+Automatically adapts wallpapers to the active monitor layout in GNOME:
+  - 1 monitor (or 1 wallpaper): applies the primary image directly with `zoom`.
+  - 2+ monitors with 2+ wallpapers: queries GNOME Mutter's live logical monitor
+    geometry over D-Bus, composites one image per monitor (sorted left-to-right,
+    aspect-ratio preserved, HiDPI/fractional-scale aware) into a cache-busted
+    spanned image under `~/.local/state/theme/`, and sets `picture-options` to
+    `spanned`.
+
+Usage:
+  wallpaper-apply <img1> [img2 ...]   Apply specific wallpaper(s)
+  wallpaper-apply --from-theme        Apply wallpapers from active theme state
+  wallpaper-apply --watch             Listen for monitor hotplug and auto-reapply
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+import shlex
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+STATE_DIR = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "theme"
+SCHEMA = "org.gnome.desktop.background"
+
+
+@dataclass(frozen=True)
+class LogicalMonitor:
+    connector: str
+    x: int
+    y: int
+    width: int
+    height: int
+    scale: float
+    primary: bool
+
+
+def parse_theme_wallpapers() -> list[Path]:
+    """Read GNOME_WALLPAPERS array from `~/.local/state/theme/gnome.conf`."""
+    conf = STATE_DIR / "gnome.conf"
+    if not conf.is_file():
+        return []
+
+    # Use bash to expand `$HOME` and read the GNOME_WALLPAPERS array safely.
+    cmd = (
+        f'source {shlex.quote(str(conf))} && '
+        'for w in "${GNOME_WALLPAPERS[@]}"; do printf "%s\\0" "$w"; done'
+    )
+    proc = subprocess.run(
+        ["bash", "-c", cmd],
+        capture_output=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        return []
+
+    paths: list[Path] = []
+    for raw in proc.stdout.split(b"\0"):
+        if not raw:
+            continue
+        p = Path(raw.decode("utf-8", errors="surrogateescape")).expanduser()
+        if p.is_file():
+            paths.append(p.resolve())
+    return paths
+
+
+def get_mutter_monitors() -> list[LogicalMonitor]:
+    """Query GNOME Mutter DisplayConfig over session D-Bus."""
+    try:
+        import gi
+
+        gi.require_version("Gio", "2.0")
+        from gi.repository import Gio
+    except Exception:
+        return []
+
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        res = bus.call_sync(
+            "org.gnome.Mutter.DisplayConfig",
+            "/org/gnome/Mutter/DisplayConfig",
+            "org.gnome.Mutter.DisplayConfig",
+            "GetCurrentState",
+            None,
+            None,
+            Gio.DBusCallFlags.NONE,
+            3000,
+            None,
+        )
+        _serial, monitors_raw, logical_raw, props = res.unpack()
+    except Exception:
+        return []
+
+    layout_mode = props.get("layout-mode", 1)  # 1 = logical, 2 = physical
+
+    # Map connector name -> active physical (width, height)
+    phys_modes: dict[str, tuple[int, int]] = {}
+    for mon_spec, modes, _mon_props in monitors_raw:
+        connector = mon_spec[0]
+        chosen: tuple[int, int] | None = None
+        preferred: tuple[int, int] | None = None
+        for _mode_id, w, h, _refresh, _pref_scale, _supp_scales, mode_props in modes:
+            if mode_props.get("is-current"):
+                chosen = (int(w), int(h))
+                break
+            if mode_props.get("is-preferred") and preferred is None:
+                preferred = (int(w), int(h))
+        if chosen is None:
+            chosen = preferred or ((int(modes[0][1]), int(modes[0][2])) if modes else (1920, 1080))
+        phys_modes[connector] = chosen
+
+    logical_monitors: list[LogicalMonitor] = []
+    for x, y, scale, transform, primary, mon_specs, _lm_props in logical_raw:
+        if not mon_specs:
+            continue
+        connector = mon_specs[0][0]
+        phys_w, phys_h = phys_modes.get(connector, (1920, 1080))
+        # Mutter transforms 1, 3, 5, 7 are 90°/270° rotations (with/without flip)
+        if int(transform) in (1, 3, 5, 7):
+            phys_w, phys_h = phys_h, phys_w
+
+        scale_f = float(scale) if scale else 1.0
+        if layout_mode == 1:
+            log_w = max(1, round(phys_w / scale_f))
+            log_h = max(1, round(phys_h / scale_f))
+        else:
+            log_w, log_h = phys_w, phys_h
+
+        logical_monitors.append(
+            LogicalMonitor(
+                connector=connector,
+                x=int(x),
+                y=int(y),
+                width=log_w,
+                height=log_h,
+                scale=scale_f,
+                primary=bool(primary),
+            )
+        )
+
+    # Sort left-to-right, then top-to-bottom for deterministic diptych ordering
+    logical_monitors.sort(key=lambda m: (m.x, m.y, not m.primary))
+    return logical_monitors
+
+
+def gsettings_set(key: str, value: str) -> bool:
+    proc = subprocess.run(
+        ["gsettings", "set", SCHEMA, key, value],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return proc.returncode == 0
+
+
+def build_spanned_wallpaper(monitors: list[LogicalMonitor], wallpapers: list[Path]) -> Path | None:
+    """Composite one wallpaper per logical monitor into a single spanned JPEG."""
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        print(
+            "wallpaper-apply: python3-pillow not installed; falling back to single wallpaper.",
+            file=sys.stderr,
+        )
+        return None
+
+    min_x = min(m.x for m in monitors)
+    min_y = min(m.y for m in monitors)
+    max_x = max(m.x + m.width for m in monitors)
+    max_y = max(m.y + m.height for m in monitors)
+
+    # Render at the highest monitor scale so HiDPI screens stay crisp
+    canvas_scale = max(m.scale for m in monitors)
+    canvas_w = max(1, round((max_x - min_x) * canvas_scale))
+    canvas_h = max(1, round((max_y - min_y) * canvas_scale))
+
+    # Build a cache key covering monitor geometry and source image metadata
+    hasher = hashlib.sha256()
+    hasher.update(f"{canvas_w}x{canvas_h}:{canvas_scale:.3f}".encode())
+    for idx, m in enumerate(monitors):
+        wp = wallpapers[idx % len(wallpapers)]
+        st = wp.stat()
+        hasher.update(
+            f"|{m.x},{m.y},{m.width},{m.height}:{wp}:{st.st_size}:{st.st_mtime_ns}".encode()
+        )
+    digest = hasher.hexdigest()[:12]
+
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = STATE_DIR / f"wallpaper-spanned-{digest}.jpg"
+
+    if not out_path.is_file():
+        canvas = Image.new("RGB", (canvas_w, canvas_h), (0, 0, 0))
+        for idx, m in enumerate(monitors):
+            wp = wallpapers[idx % len(wallpapers)]
+            rx = round((m.x - min_x) * canvas_scale)
+            ry = round((m.y - min_y) * canvas_scale)
+            rw = max(1, round(m.width * canvas_scale))
+            rh = max(1, round(m.height * canvas_scale))
+
+            with Image.open(wp) as src:
+                fitted = ImageOps.fit(
+                    src.convert("RGB"),
+                    (rw, rh),
+                    method=Image.Resampling.LANCZOS,
+                    centering=(0.5, 0.5),
+                )
+                canvas.paste(fitted, (rx, ry))
+
+        tmp_path = STATE_DIR / f".wallpaper-spanned-{digest}.tmp.jpg"
+        canvas.save(tmp_path, format="JPEG", quality=92, optimize=True)
+        tmp_path.replace(out_path)
+
+    # Clean up previous generated spanned images to keep XDG state tidy
+    for old in STATE_DIR.glob("wallpaper-spanned-*.jpg"):
+        if old != out_path:
+            try:
+                old.unlink()
+            except OSError:
+                pass
+
+    return out_path
+
+
+def apply_wallpapers(raw_paths: list[Path], quiet: bool = False) -> int:
+    wallpapers = [p.expanduser().resolve() for p in raw_paths if p.expanduser().is_file()]
+    if not wallpapers:
+        if not quiet:
+            print("wallpaper-apply: no existing wallpaper files provided; skipping.", file=sys.stderr)
+        return 0
+
+    monitors = get_mutter_monitors()
+
+    if len(monitors) > 1 and len(wallpapers) > 1:
+        spanned = build_spanned_wallpaper(monitors, wallpapers)
+        if spanned is not None:
+            uri = spanned.as_uri()
+            ok = (
+                gsettings_set("picture-options", "spanned")
+                and gsettings_set("picture-uri", uri)
+                and gsettings_set("picture-uri-dark", uri)
+            )
+            if not ok:
+                if not quiet:
+                    print("wallpaper-apply: failed to update GNOME gsettings (no session D-Bus?).", file=sys.stderr)
+                return 1
+            if not quiet:
+                layout = ", ".join(f"{m.connector}({m.width}x{m.height})" for m in monitors)
+                print(f"Applied multi-monitor spanned wallpaper [{layout}] -> {spanned.name}")
+            return 0
+
+    # Single monitor (or single wallpaper): use native GNOME `zoom`
+    primary = wallpapers[0]
+    uri = primary.as_uri()
+    ok = (
+        gsettings_set("picture-options", "zoom")
+        and gsettings_set("picture-uri", uri)
+        and gsettings_set("picture-uri-dark", uri)
+    )
+    if not ok:
+        if not quiet:
+            print("wallpaper-apply: failed to update GNOME gsettings (no session D-Bus?).", file=sys.stderr)
+        return 1
+    if not quiet:
+        print(f"Applied single-monitor wallpaper -> {primary.name}")
+    return 0
+
+
+def watch_monitors() -> int:
+    """Subscribe to Mutter `MonitorsChanged` D-Bus signal and reapply on hotplug."""
+    import gi
+
+    gi.require_version("Gio", "2.0")
+    gi.require_version("GLib", "2.0")
+    from gi.repository import Gio, GLib
+
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    pending_source: list[int | None] = [None]
+
+    def reapply_now() -> bool:
+        pending_source[0] = None
+        wps = parse_theme_wallpapers()
+        if wps:
+            apply_wallpapers(wps, quiet=False)
+        return False  # one-shot GLib timeout
+
+    def on_monitors_changed(*_args: object) -> None:
+        # Debounce 800 ms so multi-step display reconfigurations settle first
+        if pending_source[0] is not None:
+            GLib.source_remove(pending_source[0])
+        pending_source[0] = GLib.timeout_add(800, reapply_now)
+
+    bus.signal_subscribe(
+        "org.gnome.Mutter.DisplayConfig",
+        "org.gnome.Mutter.DisplayConfig",
+        "MonitorsChanged",
+        "/org/gnome/Mutter/DisplayConfig",
+        None,
+        Gio.DBusSignalFlags.NONE,
+        on_monitors_changed,
+    )
+
+    # Sync once immediately on startup
+    wps = parse_theme_wallpapers()
+    if wps:
+        apply_wallpapers(wps, quiet=False)
+
+    loop = GLib.MainLoop()
+    try:
+        loop.run()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Apply single- or multi-monitor wallpapers natively on GNOME Wayland."
+    )
+    parser.add_argument(
+        "images",
+        nargs="*",
+        type=Path,
+        help="Wallpaper image path(s) (assigned left-to-right across connected monitors).",
+    )
+    parser.add_argument(
+        "--from-theme",
+        action="store_true",
+        help="Read wallpapers from the active theme state (`~/.local/state/theme/gnome.conf`).",
+    )
+    parser.add_argument(
+        "--watch",
+        action="store_true",
+        help="Run as a lightweight daemon reapplying wallpapers on monitor hotplug.",
+    )
+    parser.add_argument(
+        "--quiet",
+        "-q",
+        action="store_true",
+        help="Suppress status output.",
+    )
+    args = parser.parse_args()
+
+    if args.watch:
+        return watch_monitors()
+
+    if args.from_theme or not args.images:
+        wallpapers = parse_theme_wallpapers()
+    else:
+        wallpapers = args.images
+
+    return apply_wallpapers(wallpapers, quiet=args.quiet)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
