@@ -46,7 +46,7 @@ dotfiles/
    chezmoi init carloamezcua && ~/.local/share/chezmoi/scripts/bootstrap-fedora.sh
    ```
    *(If this repository is private, run `gh auth login` right before `chezmoi init`.)*
-2. Daily sync (apply any new config, wallpaper, avatar, or GNOME change in one command):
+2. Daily sync (pulls config, wallpaper, avatar, and GNOME changes in one command; add `chezmoi init` if prompted about a config template change, or run `scripts/bootstrap-fedora.sh` to also install new packages):
    ```bash
    chezmoi update --verbose
    ```

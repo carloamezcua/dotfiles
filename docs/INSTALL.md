@@ -34,6 +34,8 @@ Daily sync on an already-configured machine (pulls changes & runs all `chezmoi` 
 
 ```bash
 chezmoi update --verbose
+# If chezmoi warns that the config template changed, run once before applying:
+# chezmoi init && chezmoi apply --verbose
 # Or full sync including any newly added Fedora packages:
 ~/.local/share/chezmoi/scripts/bootstrap-fedora.sh
 ```
