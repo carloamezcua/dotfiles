@@ -243,6 +243,27 @@ No extra packages are required — this block uses `chezmoi`, Bash, `fzf`, Kitty
 
 ---
 
+## Step 8 — Cross-App Theme Expansion (`Orbital Amber`, Light Mode, IDE & GTK Sync) *(Block 7)*
+
+No extra packages or IDE extensions are required — `ide-sync` uses stdlib Python and `gtk.css` uses native libadwaita color variables.
+
+1. Apply dotfiles — `chezmoi` deploys `orbital-amber` (default), `tokyo-night-day` (light), per-theme `nvim.lua` / `vscode.json` / `gtk.css`, `ide-sync`, the `Super+Shift+T` GNOME shortcut, and the Antigravity UI theme plugin (`~/.gemini/config/plugins/dotfiles-themes/`):
+   ```bash
+   chezmoi apply --verbose
+   ```
+2. *(Optional, Antigravity standalone app)* Open **Settings > Appearance > Preset** and select **Orbital Amber**, **EVA-01**, or **Tokyo Night Day** (or **Tokyo Night** built-in).
+3. **Verify:**
+   ```bash
+   theme --list
+   theme orbital-amber && gsettings get org.gnome.desktop.interface accent-color
+   ls -la ~/.config/gtk-3.0/gtk.css ~/.config/gtk-4.0/gtk.css
+   nvim --headless "+lua assert(vim.g.dotfiles_theme == 'orbital-amber'); print('OK')" +qa
+   chezmoi diff
+   ```
+   Press `Super+Shift+T` from any window to cycle themes live across Kitty, Starship, Zsh, Neovim, GNOME, GTK, VS Code, and Antigravity IDE.
+
+---
+
 ## Expected Behavior & Troubleshooting Notes
 
 - **`Warning: Pending offline transaction has been invalidated` during `dnf install`:** Normal and harmless on Fedora Workstation. It simply means GNOME Software had staged an offline update in the background, and `dnf5` invalidated it to avoid conflicting with your CLI transaction.
