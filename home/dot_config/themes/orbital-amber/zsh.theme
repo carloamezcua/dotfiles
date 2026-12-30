@@ -1,0 +1,7 @@
+# ==============================================================================
+# Theme: Orbital Amber — Zsh & fzf Colors
+# ==============================================================================
+# Sourced by ~/.zshrc via ~/.local/state/theme/zsh.theme
+
+export FZF_DEFAULT_OPTS="--color=bg+:#2a343c,bg:#14191d,spinner:#59b2b8,hl:#f08a38,fg:#dad6ce,header:#f0bd5e,info:#59b2b8,pointer:#f08a38,marker:#8cc970,fg+:#dad6ce,prompt:#f08a38,hl+:#f5cb75"
+export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#6f7a82"

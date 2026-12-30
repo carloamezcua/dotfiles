@@ -1,0 +1,24 @@
+/* Theme: Tokyo Night Day (Light) — GTK4 / libadwaita & GTK3 overrides */
+@define-color accent_color #2e7de9;
+@define-color accent_bg_color #2e7de9;
+@define-color accent_fg_color #f5f6fa;
+
+@define-color window_bg_color #e1e2e7;
+@define-color window_fg_color #293b6b;
+@define-color view_bg_color #e9eaef;
+@define-color view_fg_color #293b6b;
+
+@define-color headerbar_bg_color #d0d5e3;
+@define-color headerbar_fg_color #293b6b;
+@define-color headerbar_backdrop_color #d6dae6;
+
+@define-color sidebar_bg_color #d0d5e3;
+@define-color sidebar_fg_color #293b6b;
+@define-color sidebar_backdrop_color #d6dae6;
+
+@define-color card_bg_color #e9eaef;
+@define-color card_fg_color #293b6b;
+@define-color popover_bg_color #e9eaef;
+@define-color popover_fg_color #293b6b;
+@define-color dialog_bg_color #e9eaef;
+@define-color dialog_fg_color #293b6b;

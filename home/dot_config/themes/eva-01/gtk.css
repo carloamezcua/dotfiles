@@ -1,0 +1,24 @@
+/* Theme: EVA-01 (Soft Dark) — GTK4 / libadwaita & GTK3 overrides */
+@define-color accent_color #a782f5;
+@define-color accent_bg_color #a782f5;
+@define-color accent_fg_color #12101b;
+
+@define-color window_bg_color #171522;
+@define-color window_fg_color #ded9f2;
+@define-color view_bg_color #12101b;
+@define-color view_fg_color #ded9f2;
+
+@define-color headerbar_bg_color #12101b;
+@define-color headerbar_fg_color #ded9f2;
+@define-color headerbar_backdrop_color #171522;
+
+@define-color sidebar_bg_color #12101b;
+@define-color sidebar_fg_color #ded9f2;
+@define-color sidebar_backdrop_color #171522;
+
+@define-color card_bg_color #231f34;
+@define-color card_fg_color #ded9f2;
+@define-color popover_bg_color #1b1829;
+@define-color popover_fg_color #ded9f2;
+@define-color dialog_bg_color #1b1829;
+@define-color dialog_fg_color #ded9f2;

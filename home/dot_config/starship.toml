@@ -52,6 +52,16 @@ red     = "#f52a65"
 muted   = "#848cb5"
 text    = "#3760bf"
 
+[palettes.orbital_amber]
+blue    = "#f08a38"
+cyan    = "#59b2b8"
+purple  = "#f0bd5e"
+green   = "#8cc970"
+yellow  = "#f0bd5e"
+red     = "#d96f5d"
+muted   = "#6f7a82"
+text    = "#dad6ce"
+
 [directory]
 style = "bold blue"
 truncation_length = 3

@@ -1,0 +1,24 @@
+/* Theme: Orbital Amber — GTK4 / libadwaita & GTK3 overrides */
+@define-color accent_color #f08a38;
+@define-color accent_bg_color #f08a38;
+@define-color accent_fg_color #101417;
+
+@define-color window_bg_color #14191d;
+@define-color window_fg_color #dad6ce;
+@define-color view_bg_color #101417;
+@define-color view_fg_color #dad6ce;
+
+@define-color headerbar_bg_color #101417;
+@define-color headerbar_fg_color #dad6ce;
+@define-color headerbar_backdrop_color #14191d;
+
+@define-color sidebar_bg_color #101417;
+@define-color sidebar_fg_color #dad6ce;
+@define-color sidebar_backdrop_color #14191d;
+
+@define-color card_bg_color #1d242a;
+@define-color card_fg_color #dad6ce;
+@define-color popover_bg_color #181e23;
+@define-color popover_fg_color #dad6ce;
+@define-color dialog_bg_color #181e23;
+@define-color dialog_fg_color #dad6ce;
