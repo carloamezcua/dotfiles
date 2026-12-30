@@ -1,0 +1,41 @@
+{
+  "id": "orbital-amber",
+  "label": "Orbital Amber",
+  "mode": "dark",
+  "seeds": {
+    "background": "#14191d",
+    "foreground": "#dad6ce",
+    "primary": "#f08a38",
+    "primaryForeground": "#101417",
+    "codeForeground": "#f0bd5e",
+    "sidebar": "#101417",
+    "card": "#181e23",
+    "homeGlow": "#f08a3826",
+    "border": "#dad6ce1f",
+    "cardBorder": "#dad6ce1a",
+    "link": "#59b2b8",
+    "success": "#8cc970",
+    "warning": "#f0bd5e",
+    "error": "#e37e6c"
+  },
+  "syntax": {
+    "comment": "#7d8a94",
+    "punctuation": "#a8a39b",
+    "property": "#59b2b8",
+    "deleted": "#e37e6c",
+    "inserted": "#8cc970",
+    "tag": "#d96f5d",
+    "constant": "#f08a38",
+    "number": "#f08a38",
+    "string": "#8cc970",
+    "attrName": "#f0bd5e",
+    "builtin": "#59b2b8",
+    "operator": "#70c7cd",
+    "variable": "#dad6ce",
+    "attrValue": "#8cc970",
+    "keyword": "#f0bd5e",
+    "function": "#6fa0c7",
+    "className": "#f5cb75",
+    "regex": "#c28a9e"
+  }
+}

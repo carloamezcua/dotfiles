@@ -1,0 +1,41 @@
+{
+  "id": "eva-01",
+  "label": "EVA-01",
+  "mode": "dark",
+  "seeds": {
+    "background": "#171522",
+    "foreground": "#ded9f2",
+    "primary": "#a782f5",
+    "primaryForeground": "#12101b",
+    "codeForeground": "#86e06c",
+    "sidebar": "#12101b",
+    "card": "#1b1829",
+    "homeGlow": "#a782f526",
+    "border": "#ded9f21f",
+    "cardBorder": "#ded9f21a",
+    "link": "#6bd6e0",
+    "success": "#86e06c",
+    "warning": "#ebd071",
+    "error": "#f26b7a"
+  },
+  "syntax": {
+    "comment": "#847aa3",
+    "punctuation": "#b7afd4",
+    "property": "#6bd6e0",
+    "deleted": "#f26b7a",
+    "inserted": "#86e06c",
+    "tag": "#f26b7a",
+    "constant": "#f59e56",
+    "number": "#f59e56",
+    "string": "#86e06c",
+    "attrName": "#ebd071",
+    "builtin": "#6bd6e0",
+    "operator": "#6bd6e0",
+    "variable": "#ded9f2",
+    "attrValue": "#86e06c",
+    "keyword": "#c88cf5",
+    "function": "#a782f5",
+    "className": "#ebd071",
+    "regex": "#f59e56"
+  }
+}

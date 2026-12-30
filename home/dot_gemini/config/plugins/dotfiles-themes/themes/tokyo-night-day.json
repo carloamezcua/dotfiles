@@ -1,0 +1,41 @@
+{
+  "id": "tokyo-night-day",
+  "label": "Tokyo Night Day",
+  "mode": "light",
+  "seeds": {
+    "background": "#e1e2e7",
+    "foreground": "#293b6b",
+    "primary": "#1f64c8",
+    "primaryForeground": "#f5f6fa",
+    "codeForeground": "#1f64c8",
+    "sidebar": "#d0d5e3",
+    "card": "#e9eaef",
+    "homeGlow": "#2e7de922",
+    "border": "#3760bf26",
+    "cardBorder": "#3760bf20",
+    "link": "#006587",
+    "success": "#3f6326",
+    "warning": "#7a5b2c",
+    "error": "#c42352"
+  },
+  "syntax": {
+    "comment": "#5c6a96",
+    "punctuation": "#4b5a8a",
+    "property": "#006587",
+    "deleted": "#c42352",
+    "inserted": "#3f6326",
+    "tag": "#c42352",
+    "constant": "#9a4f00",
+    "number": "#9a4f00",
+    "string": "#3f6326",
+    "attrName": "#7a5b2c",
+    "builtin": "#006587",
+    "operator": "#006587",
+    "variable": "#293b6b",
+    "attrValue": "#3f6326",
+    "keyword": "#7840c4",
+    "function": "#1f64c8",
+    "className": "#7a5b2c",
+    "regex": "#9a4f00"
+  }
+}
