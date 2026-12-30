@@ -71,7 +71,6 @@ precmd_functions+=(_sync_shell_theme)
 # --- Modern CLI Integrations (guarded so missing tools never error) -----------
 # fzf: Ctrl+R (history), Ctrl+T (files), Alt+C (directories)
 if command -v fzf >/dev/null 2>&1; then
-    export FZF_DEFAULT_OPTS="--color=bg+:#283457,bg:#1a1b26,spinner:#7dcfff,hl:#7aa2f7,fg:#c0caf5,header:#7aa2f7,info:#bb9af7,pointer:#7dcfff,marker:#9ece6a,fg+:#c0caf5,prompt:#7aa2f7,hl+:#7dcfff"
     source <(fzf --zsh)
 fi
 
@@ -94,7 +93,6 @@ if [[ "$TERM_PROGRAM" != "WarpTerminal" ]]; then
         /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
         /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh; do
         if [[ -r "$_plugin" ]]; then
-            ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#565f89"
             source "$_plugin"
             break
         fi

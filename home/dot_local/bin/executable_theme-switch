@@ -33,7 +33,7 @@ current_theme() {
   if [[ -f "$STATE_DIR/current" ]]; then
     cat "$STATE_DIR/current"
   else
-    echo "tokyo-night"
+    echo "orbital-amber"
   fi
 }
 
@@ -51,7 +51,8 @@ apply_theme() {
   # 1. Record active theme name in XDG state (outside Git & chezmoi).
   printf '%s\n' "$theme" > "$STATE_DIR/current"
 
-  # 2. Update symlinks for every component provided by the theme.
+  # 2. Clear stale symlinks and link every component provided by the theme.
+  find "$STATE_DIR" -maxdepth 1 -type l -delete
   local file base
   for file in "$theme_dir"/*; do
     [[ -f "$file" ]] || continue
@@ -88,6 +89,14 @@ apply_theme() {
     if [[ -x "$HOME/.local/bin/wallpaper-apply" ]]; then
       "$HOME/.local/bin/wallpaper-apply" --from-theme --quiet 2>/dev/null || true
     fi
+  fi
+
+  # GTK3 & GTK4 / libadwaita: link active theme palette overrides.
+  if [[ -f "$STATE_DIR/gtk.css" ]]; then
+    local cfg_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+    mkdir -p "$cfg_home/gtk-3.0" "$cfg_home/gtk-4.0"
+    ln -sfn "$STATE_DIR/gtk.css" "$cfg_home/gtk-3.0/gtk.css"
+    ln -sfn "$STATE_DIR/gtk.css" "$cfg_home/gtk-4.0/gtk.css"
   fi
 
   # VS Code & Antigravity IDE: sync integrated terminal prefs & active palette.
