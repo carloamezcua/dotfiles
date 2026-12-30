@@ -213,27 +213,30 @@ Expected: Obsidian listed in Flatpak, Docker daemon `active`, your user listed i
 
 ---
 
-## Live Theme Switcher (`Tokyo Night` ↔ `EVA-01`)
+## Live Theme Switcher (`Orbital Amber` / `EVA-01` / `Tokyo Night` / `Tokyo Night Day`)
 
 | Command / Action | Description |
 | :--- | :--- |
+| `Super+Shift+T` *(GNOME global)* | Cycle to the next theme from any window (`theme-switch --toggle`) |
 | `theme` (or `theme-switch`) | Open interactive `fzf` theme picker |
-| `theme eva-01` | Switch live to soft-dark **Neon Genesis Evangelion Unit-01** palette |
-| `theme tokyo-night` | Switch live back to **Tokyo Night (Night)** palette |
+| `theme orbital-amber` | Switch live to **Orbital Amber** (default, tailored for `spacestation01/02`) |
+| `theme eva-01` | Switch live to soft-dark **EVA-01** palette |
+| `theme tokyo-night` / `theme tokyo-night-day` | Switch live to **Tokyo Night** (dark) or **Tokyo Night Day** (light) |
 | `theme --toggle` (`-t`) | Toggle to the next available theme in one shot |
-| `theme --refresh` (`-r`) | Re-apply the active theme (including GNOME accent & multi-monitor wallpaper) |
+| `theme --refresh` (`-r`) | Re-apply the active theme (GNOME accent, wallpapers, GTK, IDE sync) |
 | `theme --list` / `theme --current` | List installed themes / Show currently active theme |
+| `ide-sync` | Manually sync VS Code & Antigravity IDE terminal/UI settings with active theme |
 | `wp` (`wallpaper-apply --from-theme`) | Manually reapply single/multi-monitor wallpapers for the active theme |
 | `avatar-apply [path]` | Apply profile avatar to GNOME & GDM via AccountsService (no `sudo`) |
 | `systemctl --user status gnome-wallpaper-watcher` | Inspect the background monitor-hotplug wallpaper watcher |
 | `:ThemeReload` *(inside Neovim)* | Manually reload the active theme (open Neovim windows also hot-reload via `SIGUSR1`) |
 
-**Quick verification test (Block 5 & 6 — Live Theme Engine & GNOME Automation):**
+**Quick verification test (Block 5 & 6 — Live Theme Engine, IDE & GNOME Automation):**
 ```bash
 theme --list
-theme eva-01 && grep '^palette =' ~/.local/state/theme/starship.toml && gsettings get org.gnome.desktop.interface accent-color
-nvim --headless "+lua assert(vim.g.dotfiles_theme == 'eva-01'); print('OK: ' .. vim.g.dotfiles_theme)" +qa
+theme orbital-amber && grep '^palette =' ~/.local/state/theme/starship.toml && gsettings get org.gnome.desktop.interface accent-color
+nvim --headless "+lua assert(vim.g.dotfiles_theme == 'orbital-amber'); print('OK: ' .. vim.g.dotfiles_theme)" +qa
 systemctl --user is-active gnome-wallpaper-watcher.service
-theme --toggle && chezmoi diff
+chezmoi diff
 ```
-Interactive check in **Kitty**: open `nvim ~/Proyectos/dotfiles/README.md` in one pane (`Ctrl+Shift+S` to split), then run `theme eva-01` in the other pane — Kitty, Starship, `Ctrl+R` (`fzf`), open Neovim windows, GNOME `accent-color`, and your single/dual-monitor wallpapers all switch live immediately with zero `chezmoi diff`.
+Interactive check: press `Super+Shift+T` (or run `theme <name>` in Kitty) — Kitty, Starship, `fzf`, open Neovim windows, GNOME `accent-color`, wallpapers, GTK3/GTK4 (`gtk.css`), and VS Code / Antigravity IDE all sync cleanly with zero `chezmoi diff`.

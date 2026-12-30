@@ -13,7 +13,7 @@ Every configuration file, package choice, and system tweak in this repository ex
    - **Multi-distro ready:** Declarative package manifests under `packages/<distro>/` (implemented for **Fedora**, structured for future **Arch Linux** support).
    - **Multi-DE ready:** Built around Fedora Workstation (**GNOME**), with modular toggle points controlled by local feature flags.
 4. **Public-Safe Security:** No secrets, SSH keys, tokens, or personal Git identity are ever committed. Machine-local data lives exclusively in `~/.config/chezmoi/chezmoi.toml`.
-5. **Visual Cohesion:** Cohesive multi-theme system (**Tokyo Night** default + soft-dark **EVA-01** with live switching via `theme-switch`) paired with **JetBrainsMono Nerd Font** across terminal, prompt, shell, and editor.
+5. **Visual Cohesion:** Cohesive multi-theme system (**Orbital Amber** default, **EVA-01**, **Tokyo Night**, and light **Tokyo Night Day** with live switching via `theme-switch` / `Super+Shift+T`) paired with **JetBrainsMono Nerd Font** across terminal, prompt, shell, editor, GTK, and IDEs.
 
 ## Repository Layout
 

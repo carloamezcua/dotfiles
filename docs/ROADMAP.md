@@ -32,7 +32,7 @@ These two real machines define the initial `desktop` and `laptop` profiles in `h
 - **Dotfiles Manager:** `chezmoi` with `.chezmoiroot` set to `home/` so docs, manifests, and scripts stay cleanly separated from `$HOME`.
 - **Portability:** First-class Fedora 45 support with clean extension points for **multi-distro** (`packages/arch/` contract) and modular desktop layers.
 - **Desktop Philosophy (Stay on GNOME Workstation):** Keep GNOME as the out-of-the-box desktop environment instead of maintaining a separate tiling WM stack, focusing dotfiles complexity strictly on the terminal, shell, editor, core developer apps, and live themes.
-- **Cohesive Multi-Theme Identity:** Curated **Tokyo Night** (default) + soft-dark **EVA-01** palettes with instant live switching (`theme-switch`), paired with **JetBrainsMono Nerd Font** across every layer.
+- **Cohesive Multi-Theme Identity:** Curated **Orbital Amber** (default), **EVA-01**, **Tokyo Night**, and light **Tokyo Night Day** palettes with instant live switching (`theme-switch` / `Super+Shift+T`), paired with **JetBrainsMono Nerd Font** across every layer.
 - **Public-Safe Policy:** Personal Git identity, machine profile, and module toggles live strictly in local `~/.config/chezmoi/chezmoi.toml` (outside Git).
 - **Documentation Language & Layers:** English throughout the repository, organized in 3 layers:
   1. `README.md`, `docs/ROADMAP.md`, `docs/INSTALL.md`, `docs/QUIRKS.md`, and `CHEATSHEET.md`
@@ -73,5 +73,8 @@ Every block follows the exact same 4-step gate:
 - [x] **Block 6 — GNOME Automation, Multi-Monitor Wallpapers, Avatar & One-Command Bootstrap** *(completed 2026-12-29)*
   - Packages: `python3-pillow` (added to `packages/fedora/core.txt`).
   - Deliverables: `wallpaper-apply` (native Mutter D-Bus multi-monitor compositor + `--watch` hotplug systemd unit), `avatar-apply` (rootless AccountsService D-Bus + `~/.face`), `gnome.conf` per theme (live accent color + wallpaper sync in `theme-switch`), declarative `gnome/settings.sh.tmpl` + `run_onchange_after_apply-gnome.sh.tmpl`, one-command `scripts/bootstrap-fedora.sh`, `ADR-0007`.
+- [x] **Block 7 — Cross-App Theme Expansion (`Orbital Amber`, Light Mode, IDE & GTK Sync)** *(completed 2026-12-29)*
+  - Packages: *(none — zero external dependencies)*
+  - Deliverables: Self-contained per-theme `nvim.lua`, `vscode.json`, and `gtk.css`; new `orbital-amber` (default) and `tokyo-night-day` (light) themes; `ide-sync` for VS Code & Antigravity IDE; global `Super+Shift+T` GNOME shortcut; Antigravity UI theme plugin under `home/dot_gemini/config/plugins/dotfiles-themes/`; dynamic glob triggers in `run_onchange_after_init-theme.sh.tmpl`.
 
 > **Scope Note (2026-12-22):** A standalone Hyprland/Wayland WM stack was evaluated and intentionally removed to avoid unnecessary maintenance overhead; this repository intentionally stays focused on **Fedora Workstation (GNOME)** + the terminal/editor/theme stack above.
